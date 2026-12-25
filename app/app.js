@@ -42,6 +42,7 @@
     });
   }
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { } return null; }
+  var MODO_ADMIN = document.documentElement.getAttribute('data-modo') === 'admin';
   function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { } return null; }
   function toast(t) { var el = document.getElementById('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(function () { el.classList.remove('on'); }, 2200); }
   function parseD(s) { var p = s.split('-'); return Date.UTC(+p[0], +p[1] - 1, +p[2]); }
@@ -193,7 +194,7 @@
   /* ---------- rotas ---------- */
   function route() {
     var h = location.hash.replace(/^#\/?/, ''), p = h.split('/');
-    if (p[0] === 'admin') return telaAdmin();
+    if (p[0] === 'admin') { if (!MODO_ADMIN) { location.replace('../admin/'); return; } return telaAdmin(); }
     if (!S.code) return conviteDaUrl() ? telaConvite(conviteDaUrl()) : telaLogin();
     if (!S.data) return S.erro ? telaBloqueio(S.erro) : telaCarregando();
     var m = S.data.membro;
@@ -1025,7 +1026,7 @@
       '<label class="lb">Código de convite de quem indicou (opcional)</label><input class="inp" id="n_conv" autocapitalize="characters" autocomplete="off" placeholder="MG-XXXXXX">' +
       '<button class="btn block" style="margin-top:14px" data-act="admCriar">Criar acesso</button></div>';
     if (S.admNovo) {
-      var N = S.admNovo, link = location.origin + location.pathname.replace(/#.*$/, '');
+      var N = S.admNovo, link = location.origin + location.pathname.replace(/#.*$/, '').replace(/admin\/(index\.html)?$/, 'app/');
       var msg = 'Fala, ' + N.nome.split(' ')[0] + '! Teu acesso ao Desafio MG tá liberado.\n\nEntra aqui: ' + link + '\nTeu código: ' + N.codigo + '\n\nÉ pessoal, não compartilha. No celular, adiciona o site na tela inicial que ele vira um app. Bora começar!';
       h += '<div class="card" style="border-color:var(--red2)"><h3>Acesso criado' + (N.reset ? ' (novo código)' : '') + '</h3>' + (N.ind ? '<p class="small" style="margin:4px 0 0;color:var(--ok)">Indicado por ' + esc(N.ind) + '. Conta pro bônus de quem indicou.</p>' : '') + '<p class="muted small" style="margin:4px 0 0">Esse código só aparece agora. Manda pra pessoa.</p><div class="codebox">' + esc(N.codigo) + '</div>' +
         '<textarea class="inp" id="msgwa" style="min-height:130px">' + esc(msg) + '</textarea><div class="acts"><button class="btn sm dark" data-act="admCopiar">Copiar mensagem</button>' +
@@ -1093,7 +1094,8 @@
   function boot() {
     S.code = ls('mg_code'); loadPend();
     if (S.code && conviteDaUrl()) limparUrl();
-    if (/^#\/admin/.test(location.hash)) return telaAdmin();
+    if (MODO_ADMIN) return telaAdmin();
+    if (/^#\/admin/.test(location.hash)) { location.replace('../admin/'); return; }
     if (S.code) { telaCarregando(); carregar().then(function () { if (!location.hash) location.hash = '#/hoje'; route(); }); }
     else route();
   }
