@@ -1,0 +1,494 @@
+/* Desafio MG · app. JS puro, sem biblioteca. Fala com o Supabase só por funções (RPC). */
+(function () {
+  'use strict';
+  var C = window.MG_CFG;
+  var $app = document.getElementById('app');
+  var S = { code: null, data: null, erro: null, offline: false, pend: {}, tmp: {}, timers: {}, adm: null, admData: null, admNovo: null, instalar: null };
+  var ACTS = {};
+  var AREA_IDS = ['fe', 'mente', 'dinheiro', 'corpo'];
+
+  /* ---------- utilidades ---------- */
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { } return null; }
+  function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { } return null; }
+  function toast(t) { var el = document.getElementById('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(function () { el.classList.remove('on'); }, 2200); }
+  function parseD(s) { var p = s.split('-'); return Date.UTC(+p[0], +p[1] - 1, +p[2]); }
+  function diasEntre(a, b) { return Math.round((parseD(b) - parseD(a)) / 86400000); }
+  function addDias(s, n) { return new Date(parseD(s) + n * 86400000).toISOString().slice(0, 10); }
+  function fmt(s) { if (!s) return ''; var p = String(s).slice(0, 10).split('-'); return p[2] + '/' + p[1]; }
+  function deviceHoje() { try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date()); } catch (e) { return new Date().toISOString().slice(0, 10); } }
+  function waLink(txt, num) { return 'https://wa.me/' + (num || C.WA) + '?text=' + encodeURIComponent(txt); }
+  function rpc(fn, args) {
+    return fetch(C.SUPA_URL + '/rest/v1/rpc/' + fn, {
+      method: 'POST',
+      headers: { 'apikey': C.ANON, 'Authorization': 'Bearer ' + C.ANON, 'Content-Type': 'application/json' },
+      body: JSON.stringify(args || {})
+    }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error((j && j.message) || 'erro'); return j; }); });
+  }
+  function render(html, cls) { $app.innerHTML = html; window.scrollTo(0, 0); document.body.className = cls || ''; }
+  function setHtml(html) { var y = window.scrollY; $app.innerHTML = html; window.scrollTo(0, y); }
+  function icon(n) {
+    var P = {
+      hoje: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+      jornada: '<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/>',
+      perfil: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+      ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>'
+    };
+    return '<svg viewBox="0 0 24 24" aria-hidden="true">' + P[n] + '</svg>';
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-act]');
+    if (!t) return;
+    var f = ACTS[t.getAttribute('data-act')];
+    if (f) { if (t.tagName !== 'A') e.preventDefault(); f(t, e); }
+  });
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (t.getAttribute && t.getAttribute('data-in') === 'codigo') {
+      var v = t.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+      t.value = v.length > 4 ? v.slice(0, 4) + '-' + v.slice(4) : v;
+    }
+  });
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); S.instalar = e; });
+
+  /* ---------- estado do desafio ---------- */
+  function hoje() { return S.offline ? deviceHoje() : S.data.hoje; }
+  function diaAtual() { var m = S.data.membro; if (!m.inicio) return 0; return Math.max(1, Math.min(90, diasEntre(m.inicio, hoje()) + 1)); }
+  function acabou() { var m = S.data.membro; return m.inicio && diasEntre(m.inicio, hoje()) + 1 > 90; }
+  function getCi(d) { var a = S.data.checkins; for (var i = 0; i < a.length; i++) if (a[i].dia === d) return a[i]; return null; }
+  function setCi(d, patch) {
+    var c = getCi(d);
+    if (!c) { c = { dia: d, feito: {}, humor: null, nota: '' }; S.data.checkins.push(c); }
+    for (var k in patch) c[k] = patch[k];
+    return c;
+  }
+  function feitoDia(d) { var c = getCi(d); if (!c || !c.feito) return false; for (var k in c.feito) if (c.feito[k]) return true; return false; }
+  /* 1 = feito, 0 = neutro (dia de revisão sem registro não quebra a sequência), -1 = faltou */
+  function estadoDia(d) { if (feitoDia(d)) return 1; if (ehRevisao(d)) return 0; return -1; }
+  function totalFeitos() { var n = 0; for (var d = 1; d <= 90; d++) if (feitoDia(d)) n++; return n; }
+  function sequencia() { var d = diaAtual(), n = 0; if (estadoDia(d) !== 1) d--; while (d >= 1) { var e = estadoDia(d); if (e === 1) n++; else if (e === -1) break; d--; } return n; }
+  function melhorSeq() { var b = 0, n = 0; for (var d = 1; d <= 90; d++) { var e = estadoDia(d); if (e === 1) { n++; if (n > b) b = n; } else if (e === -1) n = 0; } return b; }
+  function faltasRecentes(d) { var n = 0, x = d - 1; while (x >= 1) { var e = estadoDia(x); if (e === 1) break; if (e === -1) n++; x--; } return { n: n, achou: x >= 1 }; }
+  function revisaoDe(sem) { var a = S.data.revisoes; for (var i = 0; i < a.length; i++) if (a[i].semana === sem) return a[i]; return null; }
+  function faseDoDia(d) { return SEMANAS[semanaDoDia(d) - 1].fase; }
+  function nomeAreas(ids) { return ids.map(function (a) { return AREAS[a].curto; }).join(' · '); }
+  function primeiroNome() { return String(S.data.membro.nome || '').split(' ')[0]; }
+
+  function msgCompanheiro(d) {
+    var fr = faltasRecentes(d), feitoHoje = feitoDia(d), seq = sequencia(), perdidos = fr.n;
+    var nome = primeiroNome();
+    if (feitoHoje) {
+      var c = getCi(d), tot = 0, ok = 0;
+      for (var k in c.feito) { tot++; if (c.feito[k]) ok++; }
+      var marcos = { 3: 'Três dias seguidos. Já dá pra sentir o ritmo.', 7: 'Sete dias seguidos. Uma semana inteira: isso é rotina nascendo.', 14: 'Duas semanas sem quebrar. Tu tá provando algo pra ti mesmo.', 21: 'Vinte e um dias seguidos. Tá ficando difícil de parar.', 30: 'Trinta dias seguidos. Isso poucos fazem.', 45: 'Quarenta e cinco dias seguidos. Tu virou outra pessoa nesse ritmo.', 60: 'Sessenta dias seguidos. Isso já é identidade.', 75: 'Setenta e cinco dias seguidos. Falta pouco, segue firme.', 90: 'Noventa dias seguidos. Tu fez o que prometeu.' };
+      if (marcos[seq]) return { t: marcos[seq], tipo: 'ok' };
+      if (tot > 1 && ok === tot) return { t: 'Dia completo, ' + nome + '. Tudo marcado. Descansa que amanhã tem mais.', tipo: 'ok' };
+      return { t: 'Dia ' + d + ' registrado. Cada dia marcado conta. Amanhã a gente segue.', tipo: 'ok' };
+    }
+    if (d === 1) return { t: MSG_DIA[0], tipo: 'normal' };
+    if (!fr.achou) return { t: 'Tu começou, mas ainda não marcou nenhum dia. Sem drama: faz só a versão mínima agora e o desafio começa de verdade.', tipo: 'retomada' };
+    if (perdidos >= 1) return { t: 'Tu ficou ' + perdidos + (perdidos === 1 ? ' dia' : ' dias') + ' sem marcar, e tá tudo bem. O que importa é voltar. Hoje, só a versão mínima já conta.', tipo: 'retomada' };
+    var ontem = getCi(d - 1);
+    if (ontem && ontem.humor && ontem.humor <= 2) return { t: 'Ontem tu marcou um dia pesado. Hoje vai leve: faz o essencial e respira. Dia ruim também faz parte.', tipo: 'normal' };
+    return { t: MSG_DIA[d - 1] || MSG_DIA[89], tipo: 'normal' };
+  }
+
+  /* ---------- salvar com fila (funciona mesmo com sinal ruim) ---------- */
+  function persistPend() { ls('mg_pend', JSON.stringify(S.pend)); }
+  function loadPend() { try { S.pend = JSON.parse(ls('mg_pend') || '{}'); } catch (e) { S.pend = {}; } }
+  function agendar(d) { clearTimeout(S.timers[d]); S.timers[d] = setTimeout(function () { enfileirar(d); }, 450); }
+  function enfileirar(d) {
+    var c = getCi(d); if (!c) return;
+    S.pend[d] = { feito: c.feito || {}, humor: c.humor || null, nota: c.nota || '' };
+    persistPend(); flush();
+  }
+  function flush() {
+    if (!S.code) return;
+    Object.keys(S.pend).forEach(function (k) {
+      var o = S.pend[k];
+      rpc('salvar_checkin', { p_codigo: S.code, p_dia: +k, p_feito: o.feito, p_humor: o.humor, p_nota: o.nota }).then(function (r) {
+        if (r.ok) { if (S.pend[k] === o) { delete S.pend[k]; persistPend(); } toast('Salvo'); }
+        else if (r.erro === 'dia_invalido') { delete S.pend[k]; persistPend(); }
+        else if (r.erro === 'vencido' || r.erro === 'inativo') { carregar().then(route); }
+      }).catch(function () { toast('Sem conexão. Guardei no aparelho e envio depois.'); });
+    });
+  }
+  window.addEventListener('online', flush);
+
+  /* ---------- carregar dados ---------- */
+  function carregar() {
+    return rpc('entrar', { p_codigo: S.code }).then(function (r) {
+      S.offline = false;
+      if (r.ok) { S.data = r; S.erro = null; ls('mg_cache', JSON.stringify(r)); flush(); }
+      else {
+        S.erro = r.erro; S.data = null;
+        if (r.erro === 'codigo_invalido') { ls('mg_code', null); ls('mg_cache', null); S.code = null; }
+      }
+      return r;
+    }).catch(function () {
+      var c = ls('mg_cache');
+      if (c) { try { S.data = JSON.parse(c); S.offline = true; S.erro = null; return { ok: true, offline: true }; } catch (e) { } }
+      S.erro = 'sem_conexao'; return { ok: false, erro: 'sem_conexao' };
+    });
+  }
+
+  /* ---------- rotas ---------- */
+  function route() {
+    var h = location.hash.replace(/^#\/?/, ''), p = h.split('/');
+    if (p[0] === 'admin') return telaAdmin();
+    if (!S.code) return telaLogin();
+    if (!S.data) return S.erro ? telaBloqueio(S.erro) : telaCarregando();
+    var m = S.data.membro;
+    if (!m.areas || !m.areas.length || p[0] === 'areas') return telaAreas();
+    if (p[0] === 'jornada') return telaJornada();
+    if (p[0] === 'perfil') return telaPerfil();
+    if (p[0] === 'semana') return telaSemana(+p[1]);
+    if (acabou() && p[0] !== 'dia') return telaFim();
+    return telaDia(p[0] === 'dia' ? +p[1] : 0);
+  }
+  window.addEventListener('hashchange', route);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && S.code && !/^#\/admin/.test(location.hash)) {
+      var antes = S.data && S.data.hoje; carregar().then(function () { if (!S.data || S.data.hoje !== antes) route(); else flush(); });
+    }
+  });
+
+  function nav(on) {
+    return '<nav class="nav"><div class="in">' +
+      '<a href="#/hoje" class="' + (on === 'hoje' ? 'on' : '') + '">' + icon('hoje') + 'Hoje</a>' +
+      '<a href="#/jornada" class="' + (on === 'jornada' ? 'on' : '') + '">' + icon('jornada') + 'Jornada</a>' +
+      '<a href="#/perfil" class="' + (on === 'perfil' ? 'on' : '') + '">' + icon('perfil') + 'Perfil</a></div></nav>';
+  }
+  function topo(dir) { return '<div class="top"><img src="../assets/logo.png" alt="MG"><div>' + (dir || '') + '</div></div>'; }
+
+  /* ---------- login e bloqueio ---------- */
+  function telaCarregando() { render('<div class="center"><img class="logo" src="../assets/logo.png" alt="MG"><p class="sub">Carregando…</p></div>'); }
+  function telaLogin(msg) {
+    render('<div class="center"><img class="logo" src="../assets/logo.png" alt="MG">' +
+      '<h1>Desafio MG</h1><p class="sub">90 dias pra virar quem tu decidiu ser.<br>Entra com teu código de acesso.</p>' +
+      '<input class="inp code" data-in="codigo" id="cod" placeholder="XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" maxlength="9">' +
+      '<div class="err" id="err">' + esc(msg || '') + '</div>' +
+      '<button class="btn block" data-act="entrar" style="margin-top:8px">Entrar</button>' +
+      '<p class="small muted" style="text-align:center;margin-top:20px">Ainda não tem código?<br><a href="' + waLink('Fala MG! Quero entrar no Desafio MG de 90 dias.') + '">Chama a gente no WhatsApp</a></p></div>', 'nonav');
+    var i = $('#cod'); if (i) i.addEventListener('keydown', function (e) { if (e.key === 'Enter') ACTS.entrar(); });
+  }
+  ACTS.entrar = function () {
+    var v = ($('#cod').value || '').replace(/[^A-Za-z0-9]/g, '');
+    if (v.length < 8) { $('#err').textContent = 'O código tem 8 letras e números. Confere aí.'; return; }
+    var b = $('[data-act=entrar]'); b.disabled = true; b.textContent = 'Entrando…';
+    S.code = $('#cod').value.toUpperCase();
+    carregar().then(function (r) {
+      if (r.ok) { ls('mg_code', S.code); location.hash = '#/hoje'; route(); return; }
+      if (r.erro === 'codigo_invalido') return telaLogin('Código não encontrado. Confere se digitou certo.');
+      if (r.erro === 'sem_conexao') { S.code = null; return telaLogin('Sem conexão. Tenta de novo quando o sinal voltar.'); }
+      if (r.erro === 'muitas_tentativas') { S.code = null; return telaLogin('Muitas tentativas. Espera uns minutos e tenta de novo.'); }
+      ls('mg_code', S.code); telaBloqueio(r.erro);
+    });
+  };
+  function telaBloqueio(erro) {
+    var tit = 'Acesso pausado', txt = 'Teu acesso está pausado no momento. Fala com a gente pra resolver.';
+    if (erro === 'vencido') { tit = 'Teu acesso venceu'; txt = 'Teus dados estão guardados. Renova com a gente no WhatsApp e tu continua de onde parou.'; }
+    if (erro === 'sem_conexao') { tit = 'Sem conexão'; txt = 'Não consegui falar com o servidor. Confere a internet e tenta de novo.'; }
+    if (erro === 'muitas_tentativas') { tit = 'Calma aí'; txt = 'Muitas tentativas seguidas. Espera uns minutos e tenta de novo.'; }
+    render('<div class="center"><img class="logo" src="../assets/logo.png" alt="MG"><h1>' + tit + '</h1><p class="sub">' + txt + '</p>' +
+      (erro === 'sem_conexao' ? '<button class="btn block" data-act="tentar">Tentar de novo</button>' : '<a class="btn block" href="' + waLink('Fala MG! Preciso falar sobre o meu acesso ao Desafio MG.') + '">Falar no WhatsApp</a>') +
+      '<button class="btn ghost block" data-act="sair" style="margin-top:12px">Sair</button></div>', 'nonav');
+  }
+  ACTS.tentar = function () { telaCarregando(); carregar().then(route); };
+  ACTS.sair = function () { ls('mg_code', null); ls('mg_cache', null); ls('mg_pend', null); S.code = null; S.data = null; S.erro = null; S.pend = {}; location.hash = ''; telaLogin(); };
+
+  /* ---------- escolha de áreas ---------- */
+  function telaAreas() {
+    var m = S.data.membro, lim = m.limite || 1;
+    if (!S.tmp.sel) S.tmp.sel = (m.areas || []).slice();
+    var sel = S.tmp.sel, primeira = !m.areas || !m.areas.length;
+    var cards = AREA_IDS.map(function (a) {
+      var A = AREAS[a], on = sel.indexOf(a) >= 0;
+      return '<button class="area ' + (on ? 'on' : '') + '" data-act="areaSel" data-a="' + a + '"><div class="ic" style="color:' + A.cor + '">' + esc(A.curto.charAt(0)) + '</div>' +
+        '<div><h3>' + esc(A.nome) + '</h3><p>' + esc(A.desc) + '</p></div><div class="ck"></div></button>';
+    }).join('');
+    render('<div class="wrap nonav">' + topo() + '<div class="stack">' +
+      '<div><h1 style="font-size:30px">' + (primeira ? 'Onde tu quer evoluir?' : 'Trocar de área') + '</h1>' +
+      '<p class="muted" style="margin-top:8px">' + (lim === 1 ? 'Teu pacote inclui <b class="silver">1 área</b>. Escolhe a que mais pesa na tua vida agora.' : 'Teu pacote inclui <b class="silver">até ' + lim + ' áreas</b>. Dica: quanto menos áreas, mais fácil de manter. Escolhe de 1 a ' + lim + '.') + '</p></div>' +
+      cards + (primeira ? '' : '<p class="small muted">Trocar de área não apaga teu histórico nem a contagem dos teus dias.</p>') +
+      '</div><div class="sticky"><div class="err" id="err" style="text-align:center"></div><button class="btn block" data-act="areasOk">' + (primeira ? 'Começar meu desafio' : 'Salvar') + '</button>' +
+      (primeira ? '' : '<a class="btn ghost block" href="#/perfil" style="margin-top:10px" data-act="areasCancel">Cancelar</a>') + '</div></div>', 'nonav');
+  }
+  ACTS.areaSel = function (t) {
+    var a = t.getAttribute('data-a'), lim = S.data.membro.limite || 1, sel = S.tmp.sel, i = sel.indexOf(a);
+    if (i >= 0) sel.splice(i, 1);
+    else if (lim === 1) S.tmp.sel = [a];
+    else if (sel.length >= lim) { toast('Teu pacote permite até ' + lim + ' áreas.'); return; }
+    else sel.push(a);
+    var y = window.scrollY; telaAreas(); window.scrollTo(0, y);
+  };
+  ACTS.areasCancel = function () { S.tmp.sel = null; };
+  ACTS.areasOk = function (t) {
+    var sel = S.tmp.sel || []; if (!sel.length) { $('#err').textContent = 'Escolhe pelo menos uma área.'; return; }
+    t.disabled = true; t.textContent = 'Salvando…';
+    rpc('escolher_areas', { p_codigo: S.code, p_areas: sel }).then(function (r) {
+      if (!r.ok) { t.disabled = false; t.textContent = 'Salvar'; $('#err').textContent = r.erro === 'acima_do_limite' ? 'Teu pacote permite até ' + r.limite + ' áreas.' : 'Não deu pra salvar. Tenta de novo.'; return; }
+      S.tmp.sel = null; return carregar().then(function () { location.hash = '#/hoje'; route(); });
+    }).catch(function () { t.disabled = false; t.textContent = 'Salvar'; $('#err').textContent = 'Sem conexão. Tenta de novo.'; });
+  };
+
+  /* ---------- tela do dia ---------- */
+  function checkSvg() { return '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'; }
+  function telaDia(d) {
+    var hj = diaAtual();
+    if (!d || d < 1 || d > hj) d = hj;
+    var m = S.data.membro, areas = m.areas, ci = getCi(d) || { feito: {}, humor: null, nota: '' };
+    var sem = semanaDoDia(d), S0 = SEMANAS[sem - 1], fase = FASES[S0.fase];
+    var eHoje = d === hj, tipo = missaoDoDia(areas[0], d).tipo;
+    var seq = sequencia(), tot = totalFeitos(), h = '';
+    h += '<div class="wrap">' + topo(S.offline ? '<span class="chip">Sem conexão</span>' : '');
+    h += '<div class="stack">';
+    h += '<div class="dia-hd"><div class="kick">Semana ' + sem + ' · ' + esc(S0.tema) + '</div><h1>Dia ' + d + ' <span class="muted" style="font-size:20px">de 90</span></h1>' +
+      '<div class="fase">Fase ' + S0.fase + ' · ' + esc(fase.nome) + ' — ' + esc(fase.frase) + '</div>' +
+      '<div class="bar"><i style="width:' + Math.round(d / 90 * 100) + '%"></i></div>' +
+      '<div class="stats"><span class="chip">Sequência: <b>' + seq + '</b></span><span class="chip">Dias feitos: <b>' + tot + '</b></span><span class="chip">' + esc(nomeAreas(areas)) + '</span></div></div>';
+    if (!eHoje) h += '<div class="card" style="border-color:#4a4a52">Tu tá revendo o <b>dia ' + d + '</b>. Pode ajustar o que marcou. <a href="#/hoje">Voltar pra hoje</a></div>';
+    else {
+      var mc = msgCompanheiro(d);
+      h += '<div class="card comp ' + (mc.tipo === 'retomada' ? 'retomada' : '') + '"><div class="who">' + (mc.tipo === 'retomada' ? 'Modo retomada' : 'Teu companheiro') + '</div><p>' + esc(mc.t) + '</p></div>';
+      if (m.gatilho) h += '<div class="card small"><span class="muted">Teu gatilho:</span> <b>' + esc(m.gatilho) + '</b></div>';
+      else if (d >= 2) h += '<div class="card"><h3>Teu gatilho</h3><p class="small muted" style="margin:6px 0 10px">Quem decide antes <i>quando</i> vai fazer, faz mais. Completa a frase.</p><input class="inp" id="gat" maxlength="120" placeholder="Quando eu acordar, eu faço minha missão"><button class="btn sm" style="margin-top:10px" data-act="gatilho">Salvar gatilho</button></div>';
+    }
+    /* missões */
+    if (tipo === 'revisao') {
+      var rv = revisaoDe(sem) || {};
+      var tm = S.tmp['rev' + sem] || { v: rv.vitoria || '', t: rv.travou || '', a: rv.ajuste || '' };
+      h += '<div class="card mis ' + (feitoDia(d) ? 'feito' : '') + '" style="display:block"><div class="tag" style="color:var(--silver)">Revisão da semana ' + sem + '</div><h3>' + esc(S0.tema) + '</h3><p>' + esc(S0.resumo) + '</p>' + formRev(sem, tm) + '</div>';
+    } else if (tipo === 'final') {
+      h += '<div class="card mis ' + (ci.feito && ci.feito.final ? 'feito' : '') + '"><div class="body"><div class="tag red">Último dia</div><h3>' + esc(DIA90.titulo) + '</h3><p>' + esc(DIA90.texto) + '</p><p class="small muted">Escreve numa nota do celular ou num papel. Isso é só teu.</p></div>' +
+        '<button class="chk" data-act="toggle" data-k="final" data-d="' + d + '" aria-label="Marcar como feito">' + checkSvg() + '</button></div>';
+    } else {
+      areas.forEach(function (a) {
+        var M = missaoDoDia(a, d), A = AREAS[a], on = ci.feito && ci.feito[a];
+        h += '<div class="card mis ' + (on ? 'feito' : '') + '"><div class="body"><div class="tag" style="color:' + A.cor + '">' + esc(A.nome) + '</div><h3>' + esc(M.titulo) + '</h3><p>' + esc(M.texto) + '</p>' +
+          (a === 'fe' ? '<p class="foco">Foco da semana: ' + esc(S0.fe) + '</p>' : '') +
+          '<details ' + (eHoje && msgCompanheiro(d).tipo === 'retomada' ? 'open' : '') + '><summary>Dia puxado? Versão mínima</summary><p style="margin:4px 0 0">' + esc(A.minimo) + '</p></details></div>' +
+          '<button class="chk" data-act="toggle" data-k="' + a + '" data-d="' + d + '" aria-label="Marcar como feito">' + checkSvg() + '</button></div>';
+      });
+    }
+    /* humor + nota */
+    if (tipo !== 'revisao') {
+      var hv = ['Pesado', 'Ruim', 'Ok', 'Bom', 'Ótimo'], hb = '';
+      for (var i = 1; i <= 5; i++) hb += '<button class="' + (ci.humor === i ? 'on' : '') + '" data-act="humor" data-v="' + i + '" data-d="' + d + '"><b>' + i + '</b>' + hv[i - 1] + '</button>';
+      h += '<div class="card"><h3>Como foi o dia?</h3><div class="humor">' + hb + '</div>' +
+        '<input class="inp" id="nota" maxlength="140" placeholder="Uma linha sobre o teu dia (opcional)" value="' + esc(ci.nota || '') + '" data-d="' + d + '" style="margin-top:8px"></div>';
+    }
+    if (eHoje) h += '<div class="card pausa"><p><b>Bateu vontade de desistir ou de rolar o feed?</b><br>Espera só 10 segundos antes de decidir.</p><button class="btn sm dark" data-act="pausa">Pausar 10s</button></div>';
+    h += '</div></div>' + nav('hoje');
+    render(h);
+    var nota = $('#nota'); if (nota) nota.addEventListener('blur', function () { var dd = +nota.getAttribute('data-d'); var c = getCi(dd), v = nota.value.slice(0, 140); if ((c ? c.nota || '' : '') !== v) { setCi(dd, { nota: v }); agendar(dd); } });
+  }
+  function formRev(sem, tm) {
+    return '<label class="lb">Qual foi tua vitória da semana?</label><textarea class="inp" data-rev="v" maxlength="500">' + esc(tm.v) + '</textarea>' +
+      '<label class="lb">O que travou?</label><textarea class="inp" data-rev="t" maxlength="500">' + esc(tm.t) + '</textarea>' +
+      '<label class="lb">O que tu vai ajustar na próxima semana?</label><textarea class="inp" data-rev="a" maxlength="500">' + esc(tm.a) + '</textarea>' +
+      '<button class="btn block" style="margin-top:14px" data-act="salvarRev" data-s="' + sem + '">Salvar revisão</button>';
+  }
+  ACTS.toggle = function (t) {
+    var d = +t.getAttribute('data-d'), k = t.getAttribute('data-k'), c = getCi(d), f = {};
+    if (c && c.feito) for (var x in c.feito) f[x] = c.feito[x];
+    f[k] = !f[k]; setCi(d, { feito: f }); enfileirar(d);
+    var card = t.closest('.mis'); if (card) card.classList.toggle('feito', !!f[k]);
+    telaDiaRefresh(d);
+  };
+  function telaDiaRefresh(d) { var y = window.scrollY, n = $('#nota'); var v = n ? n.value : null; telaDia(d === diaAtual() ? 0 : d); if (v != null && $('#nota')) $('#nota').value = v; window.scrollTo(0, y); }
+  ACTS.humor = function (t) { var d = +t.getAttribute('data-d'), v = +t.getAttribute('data-v'), c = getCi(d); setCi(d, { humor: c && c.humor === v ? null : v }); enfileirar(d); telaDiaRefresh(d); };
+  ACTS.gatilho = function () {
+    var v = ($('#gat').value || '').trim(); if (!v) { toast('Escreve teu gatilho primeiro.'); return; }
+    rpc('salvar_gatilho', { p_codigo: S.code, p_texto: v }).then(function (r) { if (r.ok) { S.data.membro.gatilho = v.slice(0, 200); ls('mg_cache', JSON.stringify(S.data)); toast('Gatilho salvo'); route(); } else toast('Não deu pra salvar.'); }).catch(function () { toast('Sem conexão.'); });
+  };
+  ACTS.salvarRev = function (t) {
+    var sem = +t.getAttribute('data-s'), g = function (k) { var e = $('[data-rev=' + k + ']'); return e ? e.value : ''; };
+    var v = g('v'), tr = g('t'), a = g('a');
+    if (!(v + tr + a).trim()) { toast('Responde pelo menos uma pergunta.'); return; }
+    t.disabled = true; t.textContent = 'Salvando…';
+    rpc('salvar_revisao', { p_codigo: S.code, p_semana: sem, p_vitoria: v, p_travou: tr, p_ajuste: a }).then(function (r) {
+      t.disabled = false; t.textContent = 'Salvar revisão';
+      if (!r.ok) { toast('Não deu pra salvar.'); return; }
+      var rv = revisaoDe(sem); if (rv) { rv.vitoria = v; rv.travou = tr; rv.ajuste = a; } else S.data.revisoes.push({ semana: sem, vitoria: v, travou: tr, ajuste: a });
+      delete S.tmp['rev' + sem];
+      var dRev = sem * 7;
+      if (sem <= 12 && dRev <= diaAtual()) { var c = getCi(dRev), f = {}; if (c && c.feito) for (var x in c.feito) f[x] = c.feito[x]; f.rev = true; setCi(dRev, { feito: f }); enfileirar(dRev); }
+      ls('mg_cache', JSON.stringify(S.data)); toast('Revisão salva'); route();
+    }).catch(function () { t.disabled = false; t.textContent = 'Salvar revisão'; toast('Sem conexão. Tenta de novo.'); });
+  };
+
+  /* ---------- pausa de 10 segundos ---------- */
+  ACTS.pausa = function () {
+    var o = document.createElement('div'); o.className = 'ov run'; o.id = 'ov';
+    o.innerHTML = '<h2>Respira</h2><p>Dez segundos antes de decidir. Só isso.</p><div class="ring"><svg viewBox="0 0 190 190"><circle class="bgc" cx="95" cy="95" r="85"/><circle class="fg" cx="95" cy="95" r="85"/></svg><div class="n" id="ovn">10</div></div><p id="ovt">Solta o ar devagar.</p><button class="btn block" id="ovb" style="max-width:320px;margin-top:20px;display:none" data-act="pausaFim">Voltar pra minha missão</button>';
+    document.body.appendChild(o);
+    var n = 10, iv = setInterval(function () {
+      n--; var e = $('#ovn'); if (!e) { clearInterval(iv); return; }
+      e.textContent = n;
+      if (n === 6) $('#ovt').textContent = 'Pensa em por que tu começou.';
+      if (n <= 0) { clearInterval(iv); e.textContent = '0'; $('#ovt').textContent = 'Agora tu decide. Qual é o passo menor que tu consegue dar?'; $('#ovb').style.display = 'flex'; }
+    }, 1000);
+  };
+  ACTS.pausaFim = function () { var o = $('#ov'); if (o) o.remove(); };
+
+  /* ---------- jornada ---------- */
+  function telaJornada() {
+    var hj = diaAtual(), areas = S.data.membro.areas, h = '<div class="wrap">' + topo();
+    h += '<div class="stack"><div><h1 style="font-size:30px">Tua jornada</h1><p class="muted" style="margin-top:6px">Toca num dia que já passou pra ver ou ajustar.</p></div>';
+    h += '<div class="big"><div><b>' + totalFeitos() + '</b><span>dias feitos</span></div><div><b>' + sequencia() + '</b><span>sequência</span></div><div><b>' + melhorSeq() + '</b><span>melhor sequência</span></div></div>';
+    h += '<div class="legend"><span><i style="background:var(--red)"></i>feito</span><span><i style="border:1px solid #2c2c33;background:#101012"></i>não marcado</span><span><i style="outline:2px solid var(--silver);outline-offset:-1px"></i>hoje</span><span><i style="background:var(--silver);border-radius:50%;width:7px;height:7px"></i>revisão</span></div>';
+    var faseAtual = 0;
+    for (var s = 1; s <= 13; s++) {
+      var W = SEMANAS[s - 1];
+      if (W.fase !== faseAtual) { faseAtual = W.fase; var F = FASES[faseAtual], ini = (faseAtual === 1 ? 1 : faseAtual === 2 ? 29 : 57), fim = (faseAtual === 1 ? 28 : faseAtual === 2 ? 56 : 90); h += '<div class="fase-h"><h2>Fase ' + faseAtual + ' · ' + esc(F.nome) + '</h2><span>dias ' + ini + ' a ' + fim + '</span></div>'; }
+      var cells = '', ds = (s - 1) * 7 + 1, de = Math.min(90, s * 7);
+      for (var d = ds; d <= de; d++) {
+        var cl = 'dd', ok = feitoDia(d);
+        if (ok) cl += ' ok'; if (ehRevisao(d)) cl += ' rev';
+        if (d === hj) cl += ' hoje'; else if (d < hj) cl += ' past'; else cl += ' fut';
+        cells += '<button class="' + cl + '" ' + (d <= hj ? 'data-act="abrirDia" data-d="' + d + '"' : 'disabled') + '>' + d + '</button>';
+      }
+      var rv = revisaoDe(s), podeRev = hj >= ds && (s === 13 ? hj >= 85 : true);
+      h += '<div class="card sem"><div class="t"><b>SEMANA ' + s + '</b><span>' + esc(W.tema) + '</span></div><div class="grid7">' + cells + '</div>' +
+        (podeRev ? '<a class="revlink" href="#/semana/' + s + '">' + (rv ? 'Revisão feita. Ver ou editar' : (s * 7 <= hj || s === 13 ? 'Fazer a revisão da semana' : 'Revisão desta semana')) + '</a>' : '') + '</div>';
+    }
+    h += '<p class="small muted">Áreas: ' + esc(nomeAreas(areas)) + '</p></div></div>' + nav('jornada');
+    render(h);
+  }
+  ACTS.abrirDia = function (t) { location.hash = '#/dia/' + t.getAttribute('data-d'); };
+  function telaSemana(sem) {
+    if (!sem || sem < 1 || sem > 13) { location.hash = '#/jornada'; return; }
+    var W = SEMANAS[sem - 1], rv = revisaoDe(sem) || {}, tm = S.tmp['rev' + sem] || { v: rv.vitoria || '', t: rv.travou || '', a: rv.ajuste || '' };
+    render('<div class="wrap">' + topo('<a class="chip" href="#/jornada">Voltar</a>') + '<div class="stack"><div><div class="kick" style="color:var(--red2);font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700">Semana ' + sem + '</div><h1 style="font-size:30px;margin-top:4px">' + esc(W.tema) + '</h1></div>' +
+      '<div class="card"><p>' + esc(W.resumo) + '</p>' + formRev(sem, tm) + '</div></div></div>' + nav('jornada'));
+  }
+
+  /* ---------- perfil ---------- */
+  function telaPerfil() {
+    var m = S.data.membro, pk = C.PACOTES[m.pacote] || C.PACOTES[1], rest = m.valido_ate ? diasEntre(hoje(), m.valido_ate) : null;
+    var h = '<div class="wrap">' + topo() + '<div class="stack"><h1 style="font-size:30px">Perfil</h1>';
+    h += '<div class="card"><h3>' + esc(m.nome) + '</h3><p class="muted" style="margin:4px 0 12px">' + esc(pk.nome) + ' · ' + (pk.areas === 1 ? '1 área' : 'até ' + pk.areas + ' áreas') + '</p>' +
+      '<p style="margin:0">Áreas: <b>' + esc(nomeAreas(m.areas)) + '</b></p>' +
+      (m.valido_ate ? '<p style="margin:6px 0 0">Acesso até <b>' + fmt(m.valido_ate) + '</b>' + (rest != null ? ' <span class="muted">(' + (rest >= 0 ? rest + ' dias' : 'vencido') + ')</span>' : '') + '</p>' : '') +
+      '<div class="acts"><a class="btn sm dark" href="#/areas" data-act="trocarAreas">Trocar áreas</a></div></div>';
+    h += '<div class="card"><h3>Teu gatilho</h3><p class="small muted" style="margin:6px 0 10px">Quando eu… eu faço minha missão.</p><input class="inp" id="gat" maxlength="120" value="' + esc(m.gatilho || '') + '" placeholder="Quando eu acordar, eu faço minha missão"><button class="btn sm" style="margin-top:10px" data-act="gatilho">Salvar</button></div>';
+    h += '<div class="card"><h3>Acompanhamento pessoal</h3><p class="muted" style="margin:6px 0 12px">Tua assinatura inclui o nosso acompanhamento. Conta como tá indo, tira dúvida ou pede ajuste.</p>' +
+      '<a class="btn block" href="' + waLink('Fala MG! Aqui é ' + m.nome + ', do Desafio MG. ') + '">Falar com a gente</a>' +
+      (m.pacote === 1 ? '<a class="btn ghost block" style="margin-top:10px" href="' + waLink('Fala MG! Aqui é ' + m.nome + '. Quero passar pro Pacote 2 (até 3 áreas).') + '">Quero mais áreas</a>' : '') + '</div>';
+    h += '<div class="card"><h3>Instalar no celular</h3>' + (S.instalar ? '<button class="btn sm" style="margin-top:10px" data-act="instalar">Instalar app</button>' : '<p class="small muted" style="margin:6px 0 0">iPhone: toca em Compartilhar e depois em <b>Adicionar à Tela de Início</b>.<br>Android: menu do navegador e <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</p>') + '</div>';
+    h += '<button class="btn ghost block" data-act="sair">Sair deste aparelho</button>';
+    h += '<p class="small muted">O Desafio MG é um programa de hábitos e desenvolvimento pessoal. Não substitui acompanhamento médico, psicológico, nutricional ou financeiro profissional. Na área Corpo, consulta um profissional de saúde antes de mudar treino ou alimentação, principalmente se tiver dor ou alguma condição.</p></div></div>' + nav('perfil');
+    render(h);
+  }
+  ACTS.trocarAreas = function () { S.tmp.sel = null; };
+  ACTS.instalar = function () { if (S.instalar) { S.instalar.prompt(); S.instalar = null; } };
+
+  function telaFim() {
+    var m = S.data.membro;
+    render('<div class="wrap">' + topo() + '<div class="stack"><div class="card comp"><div class="who">Desafio concluído</div><p>Foram 90 dias. Tu cumpriu ' + totalFeitos() + ' deles e a tua melhor sequência foi de ' + melhorSeq() + '. Isso é prova, não discurso.</p></div>' +
+      '<div class="big"><div><b>' + totalFeitos() + '</b><span>dias feitos</span></div><div><b>' + melhorSeq() + '</b><span>melhor sequência</span></div><div><b>' + Math.round(totalFeitos() / 90 * 100) + '%</b><span>do desafio</span></div></div>' +
+      '<div class="card"><h3>E agora?</h3><p class="muted" style="margin:6px 0 12px">Fala com a gente pra definir os próximos 90 dias: outra área, nível maior ou manter o ritmo com acompanhamento.</p><a class="btn block" href="' + waLink('Fala MG! Aqui é ' + m.nome + '. Terminei os 90 dias do Desafio MG e quero continuar.') + '">Continuar com a gente</a></div>' +
+      '<a class="btn ghost block" href="#/dia/90">Rever o dia 90</a><a class="btn ghost block" href="#/jornada">Ver minha jornada</a></div></div>' + nav('hoje'));
+  }
+
+  /* ---------- admin (painel da dupla) ---------- */
+  function admErr(r) { toast(r && r.erro === 'chave_invalida' ? 'Chave inválida.' : 'Algo falhou. Tenta de novo.'); }
+  function telaAdmin() {
+    S.adm = ss('mg_adm');
+    if (!S.adm) {
+      render('<div class="center"><img class="logo" src="../assets/logo.png" alt="MG"><h1 style="font-size:26px">Painel MG</h1><p class="sub">Só pra equipe. Digita a chave de administrador.</p>' +
+        '<input class="inp" id="chv" type="password" autocomplete="off" placeholder="Chave de administrador"><div class="err" id="err"></div><button class="btn block" data-act="admEntrar" style="margin-top:8px">Entrar</button></div>', 'nonav');
+      return;
+    }
+    admCarregar();
+  }
+  ACTS.admEntrar = function () { var v = ($('#chv').value || '').trim(); if (!v) return; ss('mg_adm', v); S.adm = v; admCarregar(true); };
+  function admCarregar(primeira) {
+    rpc('admin_listar', { p_chave: S.adm }).then(function (r) {
+      if (!r.ok) { ss('mg_adm', null); S.adm = null; if (primeira) { telaAdmin(); $('#err').textContent = 'Chave inválida.'; } else telaAdmin(); return; }
+      S.admData = r; admRender();
+    }).catch(function () { render('<div class="center"><p class="sub">Sem conexão.</p><button class="btn block" data-act="admRecarregar">Tentar de novo</button></div>', 'nonav'); });
+  }
+  ACTS.admRecarregar = function () { admCarregar(); };
+  function admStatusInfo(m, hj) {
+    var rest = m.valido_ate ? diasEntre(hj, m.valido_ate) : null;
+    if (m.status !== 'ativo') return { cls: 'off', txt: m.status === 'pausado' ? 'Pausado' : 'Cancelado', rest: rest };
+    if (rest != null && rest < 0) return { cls: 'venc', txt: 'Vencido', rest: rest };
+    if (rest != null && rest <= 7) return { cls: 'venc', txt: 'Vence em ' + rest + 'd', rest: rest };
+    return { cls: 'ativo', txt: 'Ativo', rest: rest };
+  }
+  function admRender() {
+    var d = S.admData, hj = d.hoje, ms = d.membros || [], ativos = 0, vence = 0, venc = 0;
+    ms.forEach(function (m) { var s = admStatusInfo(m, hj); if (s.txt === 'Ativo') ativos++; else if (s.cls === 'venc' && s.txt.indexOf('Vence') === 0) { ativos++; vence++; } else if (s.txt === 'Vencido') venc++; });
+    var h = '<div class="wrap nonav adm">' + topo('<button class="chip" data-act="admSair" style="cursor:pointer">Sair</button>') + '<div class="stack"><h1 style="font-size:28px">Painel MG</h1>';
+    h += '<div class="kpis"><div><b>' + ms.length + '</b><span>membros</span></div><div><b>' + ativos + '</b><span>ativos</span></div><div><b>' + vence + '</b><span>vencem em 7d</span></div><div><b>' + venc + '</b><span>vencidos</span></div></div>';
+    h += '<div class="card"><h3>Novo membro</h3><label class="lb">Nome</label><input class="inp" id="n_nome" placeholder="Nome da pessoa">' +
+      '<label class="lb">WhatsApp (com DDD, só números)</label><input class="inp" id="n_wa" inputmode="numeric" placeholder="51999999999">' +
+      '<label class="lb">Pacote</label><select class="inp sel" id="n_pk"><option value="1">Pacote 1 · 1 área · R$ ' + C.PACOTES[1].preco + '</option><option value="2">Pacote 2 · até 3 áreas · R$ ' + C.PACOTES[2].preco + '</option></select>' +
+      '<label class="lb">Dias de acesso</label><input class="inp" id="n_dias" inputmode="numeric" value="30">' +
+      '<button class="btn block" style="margin-top:14px" data-act="admCriar">Criar acesso</button></div>';
+    if (S.admNovo) {
+      var N = S.admNovo, link = location.origin + location.pathname.replace(/#.*$/, '');
+      var msg = 'Fala, ' + N.nome.split(' ')[0] + '! Teu acesso ao Desafio MG tá liberado.\n\nEntra aqui: ' + link + '\nTeu código: ' + N.codigo + '\n\nÉ pessoal, não compartilha. No celular, adiciona o site na tela inicial que ele vira um app. Bora começar!';
+      h += '<div class="card" style="border-color:var(--red2)"><h3>Acesso criado' + (N.reset ? ' (novo código)' : '') + '</h3><p class="muted small" style="margin:4px 0 0">Esse código só aparece agora. Manda pra pessoa.</p><div class="codebox">' + esc(N.codigo) + '</div>' +
+        '<textarea class="inp" id="msgwa" style="min-height:130px">' + esc(msg) + '</textarea><div class="acts"><button class="btn sm dark" data-act="admCopiar">Copiar mensagem</button>' +
+        (N.wa ? '<a class="btn sm" href="https://wa.me/55' + esc(N.wa.replace(/\D/g, '').replace(/^55/, '')) + '?text=' + encodeURIComponent(msg) + '">Abrir no WhatsApp</a>' : '') + '<button class="btn sm ghost" data-act="admFecharNovo">Fechar</button></div></div>';
+    }
+    h += '<h2 style="font-size:18px;margin-top:8px">Membros</h2>';
+    if (!ms.length) h += '<p class="muted">Ninguém ainda. Cria o primeiro acima.</p>';
+    ms.forEach(function (m) {
+      var s = admStatusInfo(m, hj), dia = m.inicio ? Math.min(90, diasEntre(m.inicio, hj) + 1) : 0;
+      var ult = m.ultimo_checkin ? Math.floor((Date.now() - new Date(m.ultimo_checkin).getTime()) / 86400000) : null;
+      h += '<div class="card m"><div class="row"><div><h3>' + esc(m.nome) + '</h3><div class="small muted">Pacote ' + m.pacote + ' · ' + (m.areas && m.areas.length ? esc(nomeAreas(m.areas)) : 'ainda não escolheu área') + '</div></div><span class="badge ' + s.cls + '">' + s.txt + '</span></div>' +
+        '<p class="small" style="margin:10px 0 0">Dia <b>' + dia + '</b>/90 · feitos <b>' + m.dias_feitos + '</b> · último registro: <b>' + (ult == null ? 'nunca' : ult === 0 ? 'hoje' : 'há ' + ult + 'd') + '</b><br>Acesso até <b>' + fmt(m.valido_ate) + '</b></p>' +
+        '<div class="acts"><button class="btn sm dark" data-act="admRenovar" data-id="' + m.id + '">+30 dias</button>' +
+        (m.status === 'ativo' ? '<button class="btn sm dark" data-act="admStatus" data-id="' + m.id + '" data-s="pausado">Pausar</button>' : '<button class="btn sm dark" data-act="admStatus" data-id="' + m.id + '" data-s="ativo">Reativar</button>') +
+        '<button class="btn sm dark" data-act="admPacote" data-id="' + m.id + '" data-p="' + (m.pacote === 1 ? 2 : 1) + '">Pacote ' + (m.pacote === 1 ? 2 : 1) + '</button>' +
+        '<button class="btn sm dark" data-act="admCodigo" data-id="' + m.id + '" data-n="' + esc(m.nome) + '" data-w="' + esc(m.whatsapp || '') + '">Novo código</button>' +
+        (m.whatsapp ? '<a class="btn sm dark" href="https://wa.me/55' + esc(String(m.whatsapp).replace(/\D/g, '').replace(/^55/, '')) + '">WhatsApp</a>' : '') +
+        (m.status !== 'cancelado' ? '<button class="btn sm ghost" data-act="admStatus" data-id="' + m.id + '" data-s="cancelado" data-conf="1">Cancelar</button>' : '') + '</div></div>';
+    });
+    h += '</div></div>';
+    render(h, 'nonav');
+  }
+  ACTS.admSair = function () { ss('mg_adm', null); S.adm = null; S.admData = null; S.admNovo = null; telaAdmin(); };
+  ACTS.admCriar = function (t) {
+    var nome = ($('#n_nome').value || '').trim(); if (!nome) { toast('Coloca o nome.'); return; }
+    var wa = ($('#n_wa').value || '').replace(/\D/g, ''), dias = parseInt($('#n_dias').value, 10) || 30, pk = +$('#n_pk').value;
+    t.disabled = true; t.textContent = 'Criando…';
+    rpc('admin_criar', { p_chave: S.adm, p_nome: nome, p_whatsapp: wa, p_dias: dias, p_pacote: pk }).then(function (r) {
+      if (!r.ok) { t.disabled = false; t.textContent = 'Criar acesso'; return admErr(r); }
+      S.admNovo = { codigo: r.codigo, nome: nome, wa: wa }; admCarregar();
+    }).catch(function () { t.disabled = false; t.textContent = 'Criar acesso'; toast('Sem conexão.'); });
+  };
+  ACTS.admFecharNovo = function () { S.admNovo = null; admRender(); };
+  ACTS.admCopiar = function () {
+    var v = $('#msgwa').value;
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(function () { toast('Copiado'); }, function () { $('#msgwa').select(); toast('Seleciona e copia'); });
+    else { $('#msgwa').select(); toast('Seleciona e copia'); }
+  };
+  function admAcao(fn, args, ok) { return rpc(fn, args).then(function (r) { if (!r.ok) return admErr(r); if (ok) toast(ok); admCarregar(); return r; }).catch(function () { toast('Sem conexão.'); }); }
+  ACTS.admRenovar = function (t) { admAcao('admin_renovar', { p_chave: S.adm, p_id: t.getAttribute('data-id'), p_dias: 30 }, 'Renovado: +30 dias'); };
+  ACTS.admPacote = function (t) { admAcao('admin_pacote', { p_chave: S.adm, p_id: t.getAttribute('data-id'), p_pacote: +t.getAttribute('data-p') }, 'Pacote alterado'); };
+  ACTS.admStatus = function (t) {
+    if (t.getAttribute('data-conf') && t.textContent !== 'Confirmar?') { t.textContent = 'Confirmar?'; setTimeout(function () { if (t.isConnected) t.textContent = 'Cancelar'; }, 3000); return; }
+    admAcao('admin_status', { p_chave: S.adm, p_id: t.getAttribute('data-id'), p_status: t.getAttribute('data-s') }, 'Atualizado');
+  };
+  ACTS.admCodigo = function (t) {
+    if (t.textContent !== 'Confirmar?') { t.textContent = 'Confirmar?'; setTimeout(function () { if (t.isConnected) t.textContent = 'Novo código'; }, 3000); return; }
+    var nome = t.getAttribute('data-n'), wa = t.getAttribute('data-w');
+    rpc('admin_novo_codigo', { p_chave: S.adm, p_id: t.getAttribute('data-id') }).then(function (r) { if (!r.ok) return admErr(r); S.admNovo = { codigo: r.codigo, nome: nome, wa: wa, reset: true }; admCarregar(); }).catch(function () { toast('Sem conexão.'); });
+  };
+
+  /* ---------- início ---------- */
+  function boot() {
+    S.code = ls('mg_code'); loadPend();
+    if (/^#\/admin/.test(location.hash)) return telaAdmin();
+    if (S.code) { telaCarregando(); carregar().then(function () { if (!location.hash) location.hash = '#/hoje'; route(); }); }
+    else route();
+  }
+  boot();
+})();

@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Desafio MG · 90 dias pra virar quem tu decidiu ser</title>
+<meta name="claude:search" content="Landing page de venda do Desafio MG, um desafio de 90 dias com app no celular e acompanhamento pessoal. Mostra as áreas fé, mente, dinheiro e corpo, estudos com números e os dois pacotes mensais. Visual preto, vermelho e prata. Também chamada de página de vendas do desafio de hábitos.">
+<meta name="description" content="Um companheiro no teu celular que cuida de cada dia dos teus 90 dias, mais o acompanhamento pessoal da dupla MG. Fé, mente, dinheiro ou corpo: tu escolhe onde evoluir.">
+<meta name="theme-color" content="#0a0a0b">
+<meta property="og:title" content="Desafio MG · 90 dias pra virar quem tu decidiu ser">
+<meta property="og:description" content="Missão diária, companheiro no celular e acompanhamento pessoal da dupla MG.">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/png" href="app/icon-192.png">
+<link rel="apple-touch-icon" href="app/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/montserrat-900.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="assets/fonts/dmsans-400.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="assets/mg.css">
+<style>
+.page{overflow-x:hidden}
+.sec{padding:60px 20px}
+.in{max-width:640px;margin:0 auto}
+.kick{font-size:12.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--red2);font-weight:700;margin-bottom:12px}
+.lead{font-size:18px;color:#d9dadf}
+.hero{padding:26px 20px 56px;text-align:center}
+.hero .logo{width:150px;margin:0 auto 26px;display:block}
+.hero h1{margin:6px 0 18px}
+.hero h1 em{font-style:normal;color:var(--red2)}
+.hero .lead{max-width:520px;margin:0 auto 26px}
+.hero .btn{width:100%;max-width:420px}
+.hero .ghost{margin-top:12px}
+.trust{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 16px;margin-top:22px;font-size:13.5px;color:var(--muted)}
+.trust span::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--red2);margin-right:8px;vertical-align:2px}
+.alt{background:linear-gradient(180deg,rgba(255,255,255,.025),rgba(255,255,255,0));border-top:1px solid #18181c;border-bottom:1px solid #18181c}
+.sec h2{margin-bottom:14px}
+.steps{display:grid;gap:14px;margin-top:26px}
+.step{display:flex;gap:16px;align-items:flex-start}
+.step .n{flex:none;width:46px;height:46px;border-radius:14px;background:#0f0f11;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-family:'Montserrat';font-weight:900;font-size:20px;color:var(--red2)}
+.step h3{margin-bottom:4px}
+.step p{margin:0;color:#c9cad0;font-size:15.5px}
+.grid{display:grid;gap:12px;margin-top:26px}
+.feat{padding:16px 18px}
+.feat h3{font-size:16px;margin-bottom:4px}
+.feat p{margin:0;color:#b9bbc3;font-size:15px}
+.areas{display:grid;gap:12px;margin-top:26px}
+.areacard{display:flex;gap:14px;align-items:flex-start}
+.areacard .ic{flex:none;width:46px;height:46px;border-radius:12px;background:#0f0f11;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-family:'Montserrat';font-weight:900;font-size:20px}
+.areacard h3{margin-bottom:3px}
+.areacard p{margin:0;color:#b9bbc3;font-size:15px}
+.in.wide{max-width:640px}
+.rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:28px 20px 6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.nw{flex:none;width:min(84vw,330px);scroll-snap-align:center;min-width:0}
+.news{display:block;background:#f5f2ea;color:#16161a;border-radius:16px;overflow:hidden;text-decoration:none;box-shadow:0 18px 40px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.06)}
+.nbar{display:flex;align-items:center;gap:6px;padding:9px 12px;background:#e4e0d5;border-bottom:1px solid #d3cfc3}
+.nbar i{width:9px;height:9px;border-radius:50%;background:#c9c4b6;flex:none}
+.nbar i:nth-child(1){background:#e2766b}.nbar i:nth-child(2){background:#e5c26b}.nbar i:nth-child(3){background:#8fc78b}
+.nbar span{margin-left:8px;flex:1;min-width:0;background:#f5f2ea;border-radius:99px;padding:3px 10px;font-size:10.5px;color:#6b685f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nhero{position:relative;background:radial-gradient(120% 140% at 85% -10%,#e03020 0%,#7a1710 45%,#14090a 100%);color:#fff;padding:16px 16px 18px}
+.ncat{display:inline-block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;background:rgba(0,0,0,.35);padding:4px 10px;border-radius:99px}
+.nnum{font-family:'Montserrat',sans-serif;font-weight:900;font-size:58px;line-height:1;letter-spacing:-.03em;margin-top:14px;white-space:nowrap}
+.nnum small{font-size:22px;letter-spacing:0;margin-left:5px;font-weight:700;color:#ffd9d3}
+.nlab{font-size:13.5px;color:#ffe6e1;margin-top:6px;max-width:250px;line-height:1.3}
+.nbody{padding:14px 16px 6px}
+.nmeta{display:flex;gap:10px;align-items:center;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#7a766b;margin-bottom:8px}
+.nmeta b{color:#c22a1b}
+.nbody h3{font-family:'Crimson Text',Georgia,serif;font-weight:600;font-size:23px;line-height:1.14;letter-spacing:0;text-transform:none;color:#111}
+.nbody mark{background:linear-gradient(transparent 52%,rgba(224,48,32,.32) 52%);color:inherit;padding:0 1px}
+.nbody p{margin:10px 0 0;font-size:13.5px;line-height:1.4;color:#55524a}
+.nfoot{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 16px 14px;font-size:11px;color:#7a766b}
+.nfoot b{flex:none;color:#c22a1b}
+.napp{margin-top:10px;border-left:3px solid var(--red);padding:2px 0 2px 10px;font-size:13.5px;color:var(--silver)}
+.hint{text-align:center;color:var(--muted);font-size:12.5px;margin:6px 0 0}
+@media(min-width:820px){
+  .rail{display:grid;grid-template-columns:repeat(4,1fr);max-width:1180px;margin:0 auto;overflow:visible;padding:30px 20px 6px}
+  .nw{width:auto}
+  .hint{display:none}
+  .in.wide{max-width:980px}
+}
+.note{margin-top:22px;font-size:13.5px;color:var(--muted);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.plans{display:grid;gap:16px;margin-top:28px}
+.plan{padding:24px 22px;position:relative}
+.plan.top{border-color:var(--red2);background:linear-gradient(180deg,#1d1413,#141416)}
+.plan .badge{position:absolute;top:-12px;left:20px;background:var(--red);color:#fff;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;padding:5px 11px;border-radius:99px}
+.plan h3{font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--silver)}
+.plan .areas-n{font-family:'Montserrat';font-weight:900;font-size:22px;margin:6px 0 10px;text-transform:uppercase}
+.plan .price{font-family:'Montserrat';font-weight:900;font-size:46px;line-height:1;letter-spacing:-.02em}
+.plan .price small{font-size:16px;color:var(--muted);font-weight:700;letter-spacing:0}
+.plan .per{font-size:13.5px;color:var(--muted);margin:6px 0 16px;min-height:20px}
+.plan ul{list-style:none;padding:0;margin:0 0 20px}
+.plan li{padding:7px 0 7px 26px;position:relative;color:#d9dadf;font-size:15.5px}
+.plan li::before{content:"";position:absolute;left:2px;top:13px;width:12px;height:7px;border-left:3px solid var(--red2);border-bottom:3px solid var(--red2);transform:rotate(-45deg)}
+details.faq{border:1px solid var(--line);border-radius:14px;background:var(--card);margin-top:10px}
+details.faq summary{cursor:pointer;padding:16px 18px;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:12px}
+details.faq summary::-webkit-details-marker{display:none}
+details.faq summary::after{content:"+";color:var(--red2);font-size:22px;line-height:1}
+details.faq[open] summary::after{content:"–"}
+details.faq p{padding:0 18px 16px;margin:0;color:#c5c6cc;font-size:15.5px}
+.final{text-align:center}
+.final .btn{width:100%;max-width:420px}
+footer{padding:30px 20px 120px;text-align:center;color:var(--muted);font-size:12.5px;border-top:1px solid #18181c}
+footer p{max-width:560px;margin:0 auto 10px}
+.stick{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(10,10,11,0),rgba(10,10,11,.96) 38%);transform:translateY(120%);transition:transform .3s}
+.stick.on{transform:none}
+.stick .btn{width:100%;max-width:520px;margin:0 auto;display:flex}
+@media(min-width:820px){
+  .in{max-width:980px}
+  .hero .in{max-width:720px}
+  .hero .lead,.sec .lead{max-width:640px}
+  .sec h2,.sec .kick,.sec>.in>.lead{max-width:760px}
+  .steps{grid-template-columns:repeat(3,1fr)}
+  .step{flex-direction:column}
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .areas{grid-template-columns:repeat(2,1fr)}
+  .plans{grid-template-columns:repeat(2,1fr);max-width:820px}
+  .stick{display:none}
+}
+</style>
+</head>
+<body>
+<main class="page">
+
+<header class="hero">
+  <div class="in">
+    <img class="logo" src="assets/logo.png" alt="MG | Desenvolvimento Pessoal e Mentalidade" width="150" height="100">
+    <div class="kick">Desafio MG · 90 dias</div>
+    <h1>90 dias pra virar <em>quem tu decidiu ser.</em></h1>
+    <p class="lead">Um companheiro no teu celular que cuida de cada dia do teu desafio, mais o nosso acompanhamento pessoal no WhatsApp. Tu escolhe onde evoluir: fé, mente, dinheiro ou corpo.</p>
+    <a class="btn" id="cta-hero" data-wa="Fala MG! Quero entrar no Desafio MG de 90 dias." href="https://wa.me/5551981947979?text=Fala%20MG!%20Quero%20entrar%20no%20Desafio%20MG%20de%2090%20dias.">Quero entrar no desafio</a>
+    <a class="btn ghost" href="#provas">Ver a ciência por trás</a>
+    <div class="trust"><span>Assinatura mensal</span><span>Acompanhamento pessoal</span><span>Funciona no celular</span></div>
+  </div>
+</header>
+
+<section class="sec alt">
+  <div class="in">
+    <div class="kick">O problema</div>
+    <h2>O difícil nunca foi começar.</h2>
+    <p class="lead">Tu já começou muita coisa. Na terceira semana a empolgação some, a rotina volta ao normal e a meta vira promessa de segunda-feira.</p>
+    <p class="lead">Faltava um plano pra cada dia, alguém olhando junto contigo e um jeito de voltar quando o dia dá errado. É exatamente isso que o Desafio MG entrega.</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="in">
+    <div class="kick">Como funciona</div>
+    <h2>Três passos. Todo dia.</h2>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>Escolhe onde evoluir</h3><p>Fé, mente, dinheiro ou corpo. Tu decide quantas áreas cabem na tua vida, de acordo com o teu pacote.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>Recebe a missão do dia</h3><p>Pequena, específica e possível. Mais uma mensagem do teu companheiro que muda conforme o teu dia.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>Marca, revisa e segue</h3><p>Tu marca o que fez, revisa a semana e conta com a nossa mão no WhatsApp quando precisar.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec alt">
+  <div class="in">
+    <div class="kick">As áreas</div>
+    <h2>Tu escolhe o que mais pesa.</h2>
+    <p class="lead">Cada área tem 90 dias de missões diferentes, uma por dia, da primeira semana até o dia 90.</p>
+    <div class="areas">
+      <div class="card areacard"><div class="ic" style="color:#e8d9a8">F</div><div><h3>Fé e propósito</h3><p>Leitura bíblica guiada, oração e atitude. Fé que vira ação no dia a dia.</p></div></div>
+      <div class="card areacard"><div class="ic" style="color:#cfd3dc">M</div><div><h3>Mente e hábitos</h3><p>Foco, rotina e disciplina. Sair do automático e cumprir o que tu combina contigo.</p></div></div>
+      <div class="card areacard"><div class="ic" style="color:#9fd3a8">D</div><div><h3>Dinheiro e negócios</h3><p>Controle do dinheiro, reserva e primeira renda. Passo a passo, sem promessa de atalho.</p></div></div>
+      <div class="card areacard"><div class="ic" style="color:#f0a08f">C</div><div><h3>Corpo e saúde</h3><p>Movimento, sono e comida simples. Energia pra aguentar o resto da vida.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="in">
+    <div class="kick">Dentro do app</div>
+    <h2>Não é uma lista de tarefas. É um companheiro.</h2>
+    <div class="grid">
+      <div class="card feat"><h3>Missão diária</h3><p>Uma por dia, em cada área escolhida. 90 dias de conteúdo, nada repetido.</p></div>
+      <div class="card feat"><h3>Mensagem do companheiro</h3><p>Comemora tua sequência, te puxa de volta se tu sumir e pega leve nos dias pesados.</p></div>
+      <div class="card feat"><h3>Versão mínima</h3><p>Dia puxado? Existe sempre uma versão de poucos minutos. O objetivo é não zerar.</p></div>
+      <div class="card feat"><h3>Pausa de 10 segundos</h3><p>Bateu vontade de desistir ou de rolar o feed? Um botão te dá 10 segundos pra respirar antes de decidir.</p></div>
+      <div class="card feat"><h3>Teu gatilho</h3><p>Tu define quando vai fazer: "Quando eu acordar, eu faço minha missão". Decidir antes ajuda a cumprir.</p></div>
+      <div class="card feat"><h3>Revisão semanal</h3><p>Todo fim de semana: tua vitória, o que travou e o que tu vai ajustar.</p></div>
+      <div class="card feat"><h3>Jornada de 90 dias</h3><p>Teus dias marcados, tua sequência e tua melhor marca, tudo num lugar só.</p></div>
+      <div class="card feat"><h3>Acompanhamento pessoal</h3><p>A dupla MG no teu WhatsApp pra tirar dúvida, ajustar o rumo e cobrar com carinho.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec alt" id="provas">
+  <div class="in wide">
+    <div class="kick">A ciência por trás</div>
+    <h2>Não é achismo. Tem estudo.</h2>
+    <p class="lead">Estudos publicados, com número e fonte. Toca num card pra abrir o original.</p>
+  </div>
+  <div class="rail" id="rail">
+      <div class="nw">
+        <a class="news" href="https://doi.org/10.1002/ejsp.674" target="_blank" rel="noopener" aria-label="Abrir o estudo original: Hábito">
+          <div class="nbar"><i></i><i></i><i></i><span>doi.org/10.1002/ejsp.674</span></div>
+          <div class="nhero"><span class="ncat">Hábito</span><div class="nnum">66<small>dias</small></div><div class="nlab">em média até o hábito ficar automático</div></div>
+          <div class="nbody"><div class="nmeta"><b>Ciência</b><span>Estudo de 2010</span></div><h3>Estudo de 2010 aponta que um hábito leva, em média, <mark>66 dias</mark> para ficar automático</h3><p>Varia de 18 a 254 dias. Perder um dia isolado não atrapalhou o processo.</p></div>
+          <div class="nfoot"><span>European Journal of Social Psychology · 96 voluntários</span><b>Ver o estudo ↗</b></div>
+        </a>
+        <div class="napp">No app: 90 dias e modo retomada</div>
+      </div>
+      <div class="nw">
+        <a class="news" href="https://doi.org/10.1073/pnas.2213114120" target="_blank" rel="noopener" aria-label="Abrir o estudo original: Pausa">
+          <div class="nbar"><i></i><i></i><i></i><span>doi.org/10.1073/pnas.2213114120</span></div>
+          <div class="nhero"><span class="ncat">Pausa</span><div class="nnum">36<small>%</small></div><div class="nlab">das tentativas acabaram sem abrir o app</div></div>
+          <div class="nbody"><div class="nmeta"><b>Ciência</b><span>Estudo de 2023</span></div><h3>Estudo de 2023 aponta que pausa de 10 segundos fez usuários <mark>desistirem de abrir o app</mark> em 36% das tentativas</h3><p>280 pessoas por 6 semanas. As tentativas de abrir os apps escolhidos caíram 37%.</p></div>
+          <div class="nfoot"><span>PNAS · 280 pessoas</span><b>Ver o estudo ↗</b></div>
+        </a>
+        <div class="napp">No app: botão Pausar 10s</div>
+      </div>
+      <div class="nw">
+        <a class="news" href="https://doi.org/10.1016/S0065-2601(06)38002-1" target="_blank" rel="noopener" aria-label="Abrir o estudo original: Planejar">
+          <div class="nbar"><i></i><i></i><i></i><span>doi.org/10.1016/S0065-2601(06)38002-1</span></div>
+          <div class="nhero"><span class="ncat">Planejar</span><div class="nnum">94<small>estudos</small></div><div class="nlab">juntos, com mais de 8.000 pessoas</div></div>
+          <div class="nbody"><div class="nmeta"><b>Ciência</b><span>Estudo de 2006</span></div><h3>Análise de 94 estudos aponta que planejar “quando X, eu faço Y” <mark>ajuda a cumprir metas</mark></h3><p>O efeito foi de tamanho médio a grande.</p></div>
+          <div class="nfoot"><span>Advances in Experimental Social Psychology · 2006</span><b>Ver o estudo ↗</b></div>
+        </a>
+        <div class="napp">No app: teu gatilho, todo dia na tela</div>
+      </div>
+      <div class="nw">
+        <a class="news" href="https://doi.org/10.1037/bul0000025" target="_blank" rel="noopener" aria-label="Abrir o estudo original: Acompanhar">
+          <div class="nbar"><i></i><i></i><i></i><span>doi.org/10.1037/bul0000025</span></div>
+          <div class="nhero"><span class="ncat">Acompanhar</span><div class="nnum">138<small>estudos</small></div><div class="nlab">analisados, com 19.951 pessoas</div></div>
+          <div class="nbody"><div class="nmeta"><b>Ciência</b><span>Estudo de 2016</span></div><h3>Análise de 138 estudos aponta que <mark>acompanhar o progresso</mark> aumenta a chance de bater a meta</h3><p>O efeito foi maior quando o progresso era registrado ou compartilhado.</p></div>
+          <div class="nfoot"><span>Psychological Bulletin · 2016</span><b>Ver o estudo ↗</b></div>
+        </a>
+        <div class="napp">No app: check-in, jornada e revisão semanal</div>
+      </div>
+      <div class="nw">
+        <a class="news" href="https://dornsife.usc.edu/wendy-wood/wp-content/uploads/sites/183/2023/10/Wood.Quinn_.Kashy_.2002_Habits_in_everyday_life.pdf" target="_blank" rel="noopener" aria-label="Abrir o estudo original: Rotina">
+          <div class="nbar"><i></i><i></i><i></i><span>dornsife.usc.edu/…/Habits_in_everyday_life.pdf</span></div>
+          <div class="nhero"><span class="ncat">Rotina</span><div class="nnum">43<small>%</small></div><div class="nlab">das ações do dia a dia são hábito</div></div>
+          <div class="nbody"><div class="nmeta"><b>Ciência</b><span>Estudo de 2002</span></div><h3>Estudo de 2002 aponta que cerca de <mark>43% do que fazemos no dia</mark> é hábito</h3><p>Diário de estudantes: ações repetidas, no mesmo lugar, com a cabeça em outra coisa.</p></div>
+          <div class="nfoot"><span>Journal of Personality and Social Psychology · 2002</span><b>Ver o estudo ↗</b></div>
+        </a>
+        <div class="napp">No app: missões pequenas, no mesmo horário</div>
+      </div>
+      <div class="nw">
+        <a class="news" href="https://doi.org/10.1086/380085" target="_blank" rel="noopener" aria-label="Abrir o estudo original: Dinheiro">
+          <div class="nbar"><i></i><i></i><i></i><span>doi.org/10.1086/380085</span></div>
+          <div class="nhero"><span class="ncat">Dinheiro</span><div class="nnum">3,5→13,6<small>%</small></div><div class="nlab">do salário guardado em 40 meses</div></div>
+          <div class="nbody"><div class="nmeta"><b>Ciência</b><span>Estudo de 2004</span></div><h3>Estudo de 2004 aponta que quem se comprometeu a poupar antes passou de <mark>3,5% para 13,6%</mark> do salário guardado</h3><p>Numa empresa dos EUA, entre quem aderiu. Estudo de campo, sem grupo sorteado.</p></div>
+          <div class="nfoot"><span>Journal of Political Economy · 2004</span><b>Ver o estudo ↗</b></div>
+        </a>
+        <div class="napp">Na área Dinheiro: guardar no automático</div>
+      </div>
+      <div class="nw">
+        <a class="news" href="https://doi.org/10.1093/eurjpc/zwad229" target="_blank" rel="noopener" aria-label="Abrir o estudo original: Corpo">
+          <div class="nbar"><i></i><i></i><i></i><span>doi.org/10.1093/eurjpc/zwad229</span></div>
+          <div class="nhero"><span class="ncat">Corpo</span><div class="nnum">15<small>%</small></div><div class="nlab">menos risco de morte a cada +1.000 passos/dia</div></div>
+          <div class="nbody"><div class="nmeta"><b>Ciência</b><span>Estudo de 2023</span></div><h3>Análise de 17 estudos (2023) associa <mark>+1.000 passos por dia</mark> a 15% menos risco de morte</h3><p>226.889 pessoas, cerca de 7 anos. É associação, não prova de causa.</p></div>
+          <div class="nfoot"><span>European Journal of Preventive Cardiology · 2023</span><b>Ver o estudo ↗</b></div>
+        </a>
+        <div class="napp">Na área Corpo: movimento todo dia</div>
+      </div>
+      <div class="nw">
+        <a class="news" href="https://doi.org/10.1001/jamainternmed.2016.1615" target="_blank" rel="noopener" aria-label="Abrir o estudo original: Fé">
+          <div class="nbar"><i></i><i></i><i></i><span>doi.org/10.1001/jamainternmed.2016.1615</span></div>
+          <div class="nhero"><span class="ncat">Fé</span><div class="nnum">33<small>%</small></div><div class="nlab">menos mortes em quem ia mais de 1x por semana</div></div>
+          <div class="nbody"><div class="nmeta"><b>Ciência</b><span>Estudo de 2016</span></div><h3>Estudo de 2016 associa <mark>ir a cultos mais de 1x por semana</mark> a 33% menos mortes</h3><p>74.534 enfermeiras dos EUA, cerca de 16 anos. Observacional, não prova causa.</p></div>
+          <div class="nfoot"><span>JAMA Internal Medicine · 2016</span><b>Ver o estudo ↗</b></div>
+        </a>
+        <div class="napp">Na área Fé: leitura guiada todo dia</div>
+      </div>
+  </div>
+  <div class="in wide">
+    <p class="hint">Arrasta pro lado pra ver todos</p>
+    <p class="note">Os cards seguem o formato de manchete, mas as manchetes são nossas e resumem cada estudo original. Estudos descrevem médias de grupos e os resultados de cada pessoa variam. O Desafio MG é um programa de hábitos e desenvolvimento pessoal e não promete resultado específico. Não substitui acompanhamento médico, psicológico, nutricional ou financeiro profissional.</p>
+  </div>
+</section>
+
+<section class="sec" id="pacotes">
+  <div class="in">
+    <div class="kick">Pacotes</div>
+    <h2>Escolhe o teu.</h2>
+    <p class="lead">Os dois têm 90 dias de missões, o app completo e o nosso acompanhamento pessoal. A diferença é quantas áreas tu leva.</p>
+    <div class="plans">
+      <div class="card plan">
+        <h3>Pacote 1</h3>
+        <div class="areas-n">1 área</div>
+        <div class="price" id="p1">R$ 29,87<small> /mês</small></div>
+        <div class="per">Pra quem quer foco total numa coisa só.</div>
+        <ul>
+          <li>Tu escolhe 1 área pra evoluir</li>
+          <li>90 dias de missões diárias</li>
+          <li>Companheiro, revisão semanal e jornada</li>
+          <li>Acompanhamento pessoal da dupla MG</li>
+        </ul>
+        <a class="btn block" data-wa="Fala MG! Quero o Pacote 1 do Desafio MG (1 área)." href="https://wa.me/5551981947979?text=Fala%20MG!%20Quero%20o%20Pacote%201%20do%20Desafio%20MG%20(1%20%C3%A1rea).">Quero o Pacote 1</a>
+      </div>
+      <div class="card plan top">
+        <span class="badge">Melhor custo por área</span>
+        <h3>Pacote 2</h3>
+        <div class="areas-n">Até 3 áreas</div>
+        <div class="price" id="p2">R$ 47,90<small> /mês</small></div>
+        <div class="per">Sai a R$ 15,97 por área se tu usar as 3.</div>
+        <ul>
+          <li>Tu escolhe até 3 áreas pra evoluir</li>
+          <li>90 dias de missões diárias em cada uma</li>
+          <li>Companheiro, revisão semanal e jornada</li>
+          <li>Acompanhamento pessoal da dupla MG</li>
+        </ul>
+        <a class="btn block" data-wa="Fala MG! Quero o Pacote 2 do Desafio MG (até 3 áreas)." href="https://wa.me/5551981947979?text=Fala%20MG!%20Quero%20o%20Pacote%202%20do%20Desafio%20MG%20(at%C3%A9%203%20%C3%A1reas).">Quero o Pacote 2</a>
+      </div>
+    </div>
+    <p class="small muted" style="margin-top:16px">Assinatura mensal. Tu fecha direto com a gente no WhatsApp e recebe teu código de acesso.</p>
+  </div>
+</section>
+
+<section class="sec alt">
+  <div class="in">
+    <div class="kick">Quem está junto</div>
+    <h2>Matheus e Gabriel.</h2>
+    <p class="lead">A página MG fala de desenvolvimento pessoal e mentalidade com jovens que querem sair do discurso e ir pra atitude. O Desafio MG nasceu pra isso: transformar o que a gente conversa em 90 dias de prática, com a gente do teu lado.</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="in">
+    <div class="kick">Dúvidas</div>
+    <h2>Perguntas rápidas.</h2>
+    <details class="faq"><summary>Como eu entro?</summary><p>Tu chama a gente no WhatsApp, combina o pacote e recebe um código pessoal de acesso. Abre o link no celular, digita o código e escolhe a tua área.</p></details>
+    <details class="faq"><summary>Preciso baixar na loja de aplicativos?</summary><p>Não. O app abre no navegador do celular. Tu adiciona à tela inicial e ele vira um ícone, como qualquer outro app.</p></details>
+    <details class="faq"><summary>E se eu falhar um dia?</summary><p>Acontece, e o app foi feito pra isso. No modo retomada, tu volta sem culpa com a versão mínima do dia. Um dia perdido não derruba o desafio.</p></details>
+    <details class="faq"><summary>Quanto tempo por dia?</summary><p>Depende da missão, mas elas são pequenas e específicas. Nos dias puxados existe sempre uma versão mínima de poucos minutos.</p></details>
+    <details class="faq"><summary>Preciso ser cristão pra entrar?</summary><p>A área Fé e propósito usa a Bíblia. As outras áreas (mente, dinheiro e corpo) servem pra qualquer pessoa.</p></details>
+    <details class="faq"><summary>O app usa inteligência artificial?</summary><p>No dia a dia, as missões e as mensagens são prontas. O acompanhamento pessoal é feito pela dupla MG, pelo WhatsApp.</p></details>
+    <details class="faq"><summary>Isso substitui médico, psicólogo ou consultor?</summary><p>Não. O Desafio MG trabalha hábitos e desenvolvimento pessoal. Pra saúde, saúde mental e finanças com decisões maiores, procura um profissional.</p></details>
+  </div>
+</section>
+
+<section class="sec alt final">
+  <div class="in">
+    <h2>Os 90 dias vão passar de qualquer jeito.</h2>
+    <p class="lead" style="margin-bottom:24px">A pergunta é quem tu vai ser no dia 90.</p>
+    <a class="btn" data-wa="Fala MG! Quero entrar no Desafio MG de 90 dias." href="https://wa.me/5551981947979?text=Fala%20MG!%20Quero%20entrar%20no%20Desafio%20MG%20de%2090%20dias.">Quero entrar no desafio</a>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>MG | Desenvolvimento Pessoal e Mentalidade · Desafio MG</p>
+  <p>O Desafio MG é um programa de hábitos e desenvolvimento pessoal. Não substitui acompanhamento médico, psicológico, nutricional ou financeiro profissional e não promete resultados específicos.</p>
+  <p><a href="app/">Já sou membro: entrar no app</a></p>
+</footer>
+
+<div class="stick" id="stick"><a class="btn" data-wa="Fala MG! Quero entrar no Desafio MG de 90 dias." href="https://wa.me/5551981947979?text=Fala%20MG!%20Quero%20entrar%20no%20Desafio%20MG%20de%2090%20dias.">Quero entrar no desafio</a></div>
+
+<script src="app/config.js"></script>
+<script>
+(function(){
+  var C=window.MG_CFG; if(!C) return;
+  [].forEach.call(document.querySelectorAll('[data-wa]'),function(a){ a.href='https://wa.me/'+C.WA+'?text='+encodeURIComponent(a.getAttribute('data-wa')); });
+  var p1=document.getElementById('p1'), p2=document.getElementById('p2');
+  if(p1) p1.firstChild.nodeValue='R$ '+C.PACOTES[1].preco;
+  if(p2) p2.firstChild.nodeValue='R$ '+C.PACOTES[2].preco;
+  var hero=document.getElementById('cta-hero'), st=document.getElementById('stick');
+  if(hero && st && 'IntersectionObserver' in window){
+    new IntersectionObserver(function(es){ st.classList.toggle('on', !es[0].isIntersecting && es[0].boundingClientRect.top<0); },{threshold:0}).observe(hero);
+  }
+})();
+</script>
+</body>
+</html>
