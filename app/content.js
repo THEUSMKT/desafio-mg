@@ -36,7 +36,7 @@ var LISTAS = {
     ['10 minutos de início', 'Faz 10 minutos da coisa que mais adias. Só começar, sem cobrar resultado.'],
     ['Prepara a véspera', 'Antes de dormir, deixa separado tudo que tu vai precisar pra missão de amanhã.'],
     ['Lista de 3', 'Escreve as 3 tarefas que mais importam hoje e faz a primeira antes de abrir qualquer rede.'],
-    ['Pausa de 10 segundos', 'Quando bater a vontade de rolar o feed, espera 10 segundos respirando fundo. Depois decide.'],
+    ['Troca o feed por uma ação', 'Quando bater a vontade de rolar o feed, troca por uma ação de 2 minutos: beber água, alongar ou anotar uma ideia.'],
 
     ['Horário de acordar', 'Escolhe um horário de acordar que tu consegue manter a semana toda e cumpre hoje.'],
     ['Cama feita', 'Arruma a cama assim que levantar. É a primeira vitória do dia.'],

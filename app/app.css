@@ -44,8 +44,6 @@
 .humor button.on{background:var(--red);border-color:var(--red2);color:#fff}
 .humor button.on b{color:#fff}
 
-.pausa{display:flex;align-items:center;gap:14px;justify-content:space-between}
-.pausa p{margin:0;font-size:14.5px;color:#d0d1d6}
 
 /* navegação */
 nav.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(10,10,11,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
@@ -88,18 +86,6 @@ nav.nav a.on{color:var(--red2)}
 .area.on .ck{background:var(--red);border-color:var(--red2)}
 .sticky{position:sticky;bottom:0;padding:14px 0 calc(14px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,var(--bg) 30%)}
 
-/* overlay pausa 10s */
-.ov{position:fixed;inset:0;z-index:50;background:rgba(8,8,9,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center}
-.ov h2{margin-bottom:8px}
-.ov .ring{position:relative;width:190px;height:190px;margin:26px 0}
-.ov svg{transform:rotate(-90deg);width:190px;height:190px}
-.ov circle{fill:none;stroke-width:8}
-.ov .bgc{stroke:#222228}
-.ov .fg{stroke:var(--red2);stroke-linecap:round;stroke-dasharray:534;stroke-dashoffset:0}
-.ov.run .fg{animation:ringa 10s linear forwards}
-@keyframes ringa{from{stroke-dashoffset:0}to{stroke-dashoffset:534}}
-.ov .n{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Montserrat';font-weight:900;font-size:64px}
-.ov p{color:var(--silver);max-width:320px}
 
 .toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;background:#1f1f24;border:1px solid var(--line);color:var(--text);padding:10px 16px;border-radius:12px;font-size:14px;z-index:60;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
@@ -219,7 +205,7 @@ select.inp{appearance:none;-webkit-appearance:none;background-image:linear-gradi
 .mis.solo h3{font-size:21px}
 .mis.solo .body>p{font-size:16px}
 /* introdução por partes */
-.intro{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.intro{touch-action:pan-y;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 .rv{opacity:0;animation:rvIn .7s ease both;animation-delay:var(--d,0s)}
 @keyframes rvIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes hp{0%,100%{opacity:1}50%{opacity:.45}}
@@ -236,3 +222,37 @@ select.inp{appearance:none;-webkit-appearance:none;background-image:linear-gradi
 .rl li:last-child{border-bottom:0}
 .rl li::before{content:"";position:absolute;left:4px;top:15px;width:10px;height:10px;border-radius:3px;background:var(--red2)}
 @media (prefers-reduced-motion:reduce){.rv,.intro .hint{animation:none;opacity:1}}
+
+.intro .sl.dn{animation:slN .38s ease both}
+.intro .sl.dp{animation:slP .38s ease both}
+@keyframes slN{from{opacity:0;transform:translateX(54px)}to{opacity:1;transform:none}}
+@keyframes slP{from{opacity:0;transform:translateX(-54px)}to{opacity:1;transform:none}}
+.intro .dots{gap:0;margin:14px 0 10px}
+.intro .dots button{width:22px;height:30px;background:none;border:0;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.intro .dots button::before{content:"";width:8px;height:8px;border-radius:99px;background:#33333a;transition:.2s}
+.intro .dots button.on{width:40px}
+.intro .dots button.on::before{width:26px;background:var(--red2)}
+.intro .nx.rv{margin-top:2px}
+
+/* entrada no mini app depois da introdução */
+.intro.saindo{align-items:center;justify-content:center;padding:0}
+.intro .op{position:relative;display:flex;flex-direction:column;align-items:center;gap:18px}
+.intro .op .lg{width:190px;position:relative;animation:opLogo .9s cubic-bezier(.2,.9,.3,1.15) both}
+@keyframes opLogo{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+.intro .op .ring{position:absolute;left:50%;top:38%;width:280px;height:280px;margin:-140px 0 0 -140px;border-radius:50%;border:2px solid var(--red2);opacity:0;animation:opRing 1.4s ease-out .1s both}
+@keyframes opRing{0%{opacity:.9;transform:scale(.35)}100%{opacity:0;transform:scale(2)}}
+.intro .op .dd{font-family:'Montserrat';font-weight:800;letter-spacing:.16em;text-transform:uppercase;font-size:14px;color:var(--silver);animation:rvIn .6s ease .55s both}
+.intro.fora{pointer-events:none;animation:opOut .85s ease forwards}
+.intro.rapido.fora{animation-duration:.4s}
+@keyframes opOut{to{opacity:0;transform:scale(1.1)}}
+.entrando .top,.entrando .stack>*{animation:entraUp .65s cubic-bezier(.2,.8,.2,1) both}
+.entrando .stack>*:nth-child(1){animation-delay:.08s}
+.entrando .stack>*:nth-child(2){animation-delay:.15s}
+.entrando .stack>*:nth-child(3){animation-delay:.22s}
+.entrando .stack>*:nth-child(4){animation-delay:.29s}
+.entrando .stack>*:nth-child(5){animation-delay:.36s}
+.entrando .stack>*:nth-child(n+6){animation-delay:.43s}
+.entrando nav.nav{animation:navUp .6s ease .35s both}
+@keyframes entraUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@keyframes navUp{from{transform:translateY(100%)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.intro .op .lg,.intro .op .ring,.intro .op .dd,.entrando .top,.entrando .stack>*,.entrando nav.nav{animation:none}.intro.fora{animation-duration:.01s}}

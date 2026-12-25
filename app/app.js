@@ -408,7 +408,6 @@
   function introSlides(modo) {
     var m = S.data.membro, hj = diaAtual(), sem = semanaDoDia(hj), S0 = SEMANAS[sem - 1], fase = FASES[S0.fase], nome = esc(primeiroNome()), sl = [], i;
     var tick = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-    var frase = String(MSG_DIA[0] || '').replace(/^Dia \d+\.\s*/, '');
     var logo = '<img class="il" src="../assets/logo.png" alt="MG">';
     if (modo === 'inicio') sl.push({ v: logo, t: 'Bora, ' + nome + '.', p: 'Tu escolheu: <b>' + esc(nomeAreas(m.areas)) + '</b>.<br>Agora são 90 dias, um de cada vez.' });
     if (modo === 'inicio' || sem === 1 || sem === 5 || sem === 9) {
@@ -425,7 +424,6 @@
     });
     if (modo === 'inicio') {
       sl.push({ v: '<div class="mk"><div class="mkb"><b>Tua missão do dia</b><small>Faz e volta aqui</small></div><div class="mkc"><span class="mkbox">' + tick + '</span><em>Toca aqui</em></div><span class="mkfi"></span></div>', t: 'Uma missão por vez', p: 'Fez a tarefa? Toca no <b>quadrado da direita</b> e ele fica verde. Aí o app te leva pra próxima, até fechar o dia.' });
-      sl.push({ v: '<div class="hm"><span><b>1</b></span><span><b>2</b></span><span><b>3</b></span><span><b>4</b></span><span><b>5</b></span></div><div class="fr"><small>Frase do dia</small><q>' + esc(frase) + '</q></div>', t: 'No fim do dia, conta como foi', p: 'Quando o teu dia acabar, antes de dormir, dá uma nota de 1 a 5 e lê a frase do dia. Leva 10 segundos.' });
     }
     sl.push({ v: logo, t: modo === 'inicio' ? 'Tudo pronto, ' + nome + '.' : 'Bora pra semana ' + sem + ', ' + nome + '.', p: 'O dia ' + hj + ' de 90 te espera.' });
     return sl;
@@ -433,22 +431,48 @@
   function introRender() {
     var o = $('#intro'); if (!o) return;
     var sl = introSlides(S.tmp.introM), i = S.tmp.introI || 0, s = sl[i], last = i === sl.length - 1, d = 0.1, h = '';
-    var dots = sl.map(function (x, k) { return '<i class="' + (k === i ? 'on' : '') + '"></i>'; }).join('');
+    var visto = i <= (S.tmp.introMax == null ? -1 : S.tmp.introMax);
+    var dots = sl.map(function (x, k) { return '<button class="' + (k === i ? 'on' : '') + '" data-act="introGo" data-i="' + k + '" aria-label="Tela ' + (k + 1) + ' de ' + sl.length + '"></button>'; }).join('');
     h += '<div class="vis rv' + (s.sm ? ' sm' : '') + '" style="--d:' + d + 's">' + s.v + '</div>'; d += 0.6;
     h += '<h2 class="rv" style="--d:' + d + 's">' + s.t + '</h2>'; d += 0.8;
     if (s.p) { h += '<p class="rv" style="--d:' + d + 's">' + s.p + '</p>'; d += 0.9; }
     if (s.l && s.l.length) { h += '<ul class="rl">' + s.l.map(function (x) { var r = '<li class="rv" style="--d:' + d + 's">' + x + '</li>'; d += 0.65; return r; }).join('') + '</ul>'; }
-    var hd = d + 0.4;
-    o.classList.remove('all');
-    o.innerHTML = '<div class="sk">' + (last ? '' : '<button data-act="introFim">Pular</button>') + '</div><div class="sl">' + h + '</div>' +
-      '<div class="dots">' + dots + '</div><div class="hint rv" style="--d:' + hd + 's">' + (last ? 'Toque na tela para começar' : 'Toque na tela para continuar') + '</div>';
-    S.tmp.introOk = false; clearTimeout(S.tmp.introTm);
-    S.tmp.introTm = setTimeout(function () { S.tmp.introOk = true; }, (hd + 0.6) * 1000);
+    var hd = d + 0.4, dir = S.tmp.introDir || 0; S.tmp.introDir = 0;
+    o.classList.toggle('all', visto);
+    S.tmp.introMax = Math.max(S.tmp.introMax == null ? -1 : S.tmp.introMax, i);
+    o.innerHTML = '<div class="sk">' + (last ? '' : '<button data-act="introFim">Pular</button>') + '</div><div class="sl' + (dir > 0 ? ' dn' : dir < 0 ? ' dp' : '') + '">' + h + '</div>' +
+      '<div class="dots">' + dots + '</div>' +
+      (last ? '<button class="btn block nx rv" style="--d:' + hd + 's" data-act="introFim">Começar</button>'
+            : '<div class="hint rv" style="--d:' + hd + 's">' + (i > 0 ? '‹ ' : '') + 'Arraste para o lado ›</div>');
   }
+  function introMove(dir) {
+    var o = $('#intro'); if (!o || o.classList.contains('saindo')) return;
+    var n = introSlides(S.tmp.introM).length, i = S.tmp.introI || 0, j = i + dir;
+    if (j < 0 || j >= n) { var s = o.querySelector('.sl'); if (s) { s.style.transition = 'transform .2s, opacity .2s'; s.style.transform = ''; s.style.opacity = ''; } return; }
+    S.tmp.introI = j; S.tmp.introDir = dir; introRender();
+  }
+  function introGestos(o) {
+    var sx = null, sy = null, dx = 0, arr = false;
+    o.addEventListener('pointerdown', function (e) { if (e.target.closest && e.target.closest('button')) return; sx = e.clientX; sy = e.clientY; dx = 0; arr = false; });
+    o.addEventListener('pointermove', function (e) {
+      if (sx == null) return;
+      var mx = e.clientX - sx, my = e.clientY - sy;
+      if (!arr && Math.abs(mx) > 10 && Math.abs(mx) > Math.abs(my)) arr = true;
+      if (arr) { dx = mx; var s = o.querySelector('.sl'); if (s) { s.style.animation = 'none'; s.style.transition = 'none'; s.style.transform = 'translateX(' + (dx * 0.7) + 'px)'; s.style.opacity = String(Math.max(0.35, 1 - Math.abs(dx) / 420)); } }
+    });
+    function solta() {
+      if (sx == null) return;
+      var foi = arr, d = dx; sx = null; arr = false; dx = 0;
+      if (foi && Math.abs(d) > 55) introMove(d < 0 ? 1 : -1); else if (foi) { var s = o.querySelector('.sl'); if (s) { s.style.transition = 'transform .2s, opacity .2s'; s.style.transform = ''; s.style.opacity = ''; } }
+    }
+    o.addEventListener('pointerup', solta); o.addEventListener('pointercancel', solta);
+  }
+  document.addEventListener('keydown', function (e) { if (!$('#intro')) return; if (e.key === 'ArrowRight') introMove(1); else if (e.key === 'ArrowLeft') introMove(-1); });
   function showIntro(modo) {
     var o = $('#intro'); if (o) o.remove();
-    o = document.createElement('div'); o.id = 'intro'; o.className = 'intro'; o.setAttribute('data-act', 'introNext'); document.body.appendChild(o);
-    S.tmp.introI = 0; S.tmp.introM = modo || (diaAtual() <= 7 ? 'inicio' : 'semana'); introRender();
+    o = document.createElement('div'); o.id = 'intro'; o.className = 'intro'; document.body.appendChild(o);
+    introGestos(o);
+    S.tmp.introI = 0; S.tmp.introMax = -1; S.tmp.introDir = 0; S.tmp.introM = modo || (diaAtual() <= 7 ? 'inicio' : 'semana'); introRender();
   }
   function introAuto(eHoje, sem) {
     if (!eHoje || !S.code || $('#intro')) return;
@@ -457,19 +481,22 @@
     showIntro(v == null && diaAtual() <= 7 ? 'inicio' : 'semana');
   }
   ACTS.intro = function () { showIntro(diaAtual() <= 7 ? 'inicio' : 'semana'); };
-  ACTS.introNext = function () {
-    var o = $('#intro'); if (!o) return;
-    if (!S.tmp.introOk) { o.classList.add('all'); S.tmp.introOk = true; clearTimeout(S.tmp.introTm); return; }
-    var n = introSlides(S.tmp.introM).length;
-    if ((S.tmp.introI || 0) >= n - 1) { ACTS.introFim(); return; }
-    S.tmp.introI = (S.tmp.introI || 0) + 1; introRender();
+  ACTS.introGo = function (t) {
+    var o = $('#intro'); if (!o || o.classList.contains('saindo')) return;
+    var j = +t.getAttribute('data-i'), i = S.tmp.introI || 0; if (j === i) return;
+    S.tmp.introDir = j > i ? 1 : -1; S.tmp.introI = j; introRender();
   };
-  ACTS.introFim = function (t, e) {
-    if (e && e.stopPropagation) e.stopPropagation();
-    clearTimeout(S.tmp.introTm);
-    var o = $('#intro'); if (o) o.remove();
+  ACTS.introFim = function (t) {
+    var o = $('#intro'); if (!o || o.classList.contains('saindo')) return;
     ls('mg_sem_' + S.code, String(semanaDoDia(diaAtual())));
+    var rapido = !!(t && t.textContent && t.textContent.trim() === 'Pular');
+    var txt = S.tmp.introM === 'inicio' ? 'Dia ' + diaAtual() + ' de 90' : 'Semana ' + semanaDoDia(diaAtual());
     location.hash = '#/hoje'; route(); window.scrollTo(0, 0);
+    o.classList.add('saindo'); o.classList.toggle('rapido', rapido);
+    o.innerHTML = rapido ? '' : '<div class="op"><div class="ring"></div><img class="lg" src="../assets/logo.png" alt="MG"><div class="dd">' + esc(txt) + '</div></div>';
+    var t1 = rapido ? 20 : 1500;
+    setTimeout(function () { document.body.classList.add('entrando'); o.classList.add('fora'); }, t1);
+    setTimeout(function () { o.remove(); document.body.classList.remove('entrando'); }, t1 + (rapido ? 450 : 950));
   };
 
 
