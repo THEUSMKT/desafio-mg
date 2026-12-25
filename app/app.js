@@ -269,62 +269,95 @@
     t.disabled = true; t.textContent = 'Salvando…';
     rpc('escolher_areas', { p_codigo: S.code, p_areas: sel }).then(function (r) {
       if (!r.ok) { t.disabled = false; t.textContent = 'Salvar'; $('#err').textContent = r.erro === 'acima_do_limite' ? 'Teu pacote permite até ' + r.limite + ' áreas.' : 'Não deu pra salvar. Tenta de novo.'; return; }
-      S.tmp.sel = null; return carregar().then(function () { location.hash = '#/hoje'; route(); if (primeira) showIntro(); });
+      S.tmp.sel = null; return carregar().then(function () { location.hash = '#/hoje'; route(); });
     }).catch(function () { t.disabled = false; t.textContent = 'Salvar'; $('#err').textContent = 'Sem conexão. Tenta de novo.'; });
   };
 
   /* ---------- tela do dia ---------- */
   function chkBtn(k, d, on) { return '<button class="chk" data-act="toggle" data-k="' + k + '" data-d="' + d + '" aria-label="' + (on ? 'Desmarcar' : 'Marcar como feito') + '"><span class="box">' + checkSvg() + '</span><span class="cap">' + (on ? 'Feito' : 'Toca aqui') + '</span></button>'; }
   function checkSvg() { return '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'; }
+  function misCard(a, d, ci, abrir, hint, solo) {
+    var M = missaoDoDia(a, d), A = AREAS[a], on = ci.feito && ci.feito[a], S0 = SEMANAS[semanaDoDia(d) - 1];
+    return '<div class="card mis ' + (solo ? 'solo ' : '') + (on ? 'feito' : (hint ? 'hint' : '')) + '"><div class="body"><div class="tag" style="color:' + A.cor + '">' + esc(A.nome) + '</div><h3>' + esc(M.titulo) + '</h3><p>' + esc(M.texto) + '</p>' +
+      '<details ' + (abrir ? 'open' : '') + '><summary>Sem tempo hoje? Faz só isso</summary><p style="margin:4px 0 0"><b>Versão mínima:</b> ' + esc(A.minimo) + '</p>' +
+      (a === 'fe' ? '<p class="foco">Foco da semana: ' + esc(S0.fe) + '</p>' : '') + '</details></div>' +
+      chkBtn(a, d, on) + '</div>';
+  }
   function telaDia(d) {
     var hj = diaAtual();
     if (!d || d < 1 || d > hj) d = hj;
     var m = S.data.membro, areas = m.areas, ci = getCi(d) || { feito: {}, humor: null, nota: '' };
-    var sem = semanaDoDia(d), S0 = SEMANAS[sem - 1], fase = FASES[S0.fase];
+    var sem = semanaDoDia(d), S0 = SEMANAS[sem - 1];
     var eHoje = d === hj, tipo = missaoDoDia(areas[0], d).tipo;
     var seq = sequencia(), tot = totalFeitos(), h = '';
+    var feitoA = function (a) { return !!(ci.feito && ci.feito[a]); };
+    var pend = areas.filter(function (a) { return !feitoA(a); }), nFeitas = areas.length - pend.length;
+    var solo = eHoje && tipo === 'missao', etapa = null, foco = null;
+    if (solo) {
+      foco = S.tmp.foco && areas.indexOf(S.tmp.foco) >= 0 ? S.tmp.foco : null;
+      if (foco) etapa = 'missao';
+      else if (!pend.length) etapa = 'fim';
+      else if (pend.length === 1) { etapa = 'missao'; foco = pend[0]; }
+      else etapa = 'escolha';
+    }
     h += '<div class="wrap">' + topo(S.offline ? '<span class="chip">Sem conexão</span>' : '');
     h += '<div class="stack">';
-    var mc = eHoje ? msgCompanheiro(d) : null, nenhum = !feitoDia(d), dica = eHoje && nenhum && tipo !== 'revisao';
+    var mc = eHoje ? msgCompanheiro(d) : null, nenhum = !feitoDia(d);
+    var dica = solo ? (etapa === 'missao' && !feitoA(foco)) : (eHoje && nenhum && tipo !== 'revisao');
     h += '<div class="dia-hd">' + (eHoje ? '<div class="oi">' + bemVindo() + ', <b>' + esc(primeiroNome()) + '</b></div>' : '') + '<div class="kick">Semana ' + sem + ' · ' + esc(S0.tema) + '</div><h1>Dia ' + d + ' <span class="muted" style="font-size:20px">de 90</span></h1>' +
       '<div class="bar"><i style="width:' + Math.round(d / 90 * 100) + '%"></i></div>' +
       '<div class="stats"><span class="chip">Sequência: <b>' + seq + '</b></span><span class="chip">Dias feitos: <b>' + tot + '</b></span></div></div>';
     if (!eHoje) h += '<div class="card" style="border-color:#4a4a52">Tu tá revendo o <b>dia ' + d + '</b>. Pode ajustar o que marcou. <a href="#/hoje">Voltar pra hoje</a></div>';
-    else if (mc.tipo === 'retomada') h += '<div class="card comp retomada"><div class="who">Modo retomada</div><p>' + esc(mc.t) + '</p></div>';
-    if (dica) h += '<div class="dica"><span class="mini"></span><p>Concluiu a tarefa? <b>Toca no quadrado vazio</b> da direita pra registrar.</p></div>';
+    else if (mc.tipo === 'retomada' && (!solo || !nFeitas)) h += '<div class="card comp retomada"><div class="who">Modo retomada</div><p>' + esc(mc.t) + '</p></div>';
+    var abrir = eHoje && mc && mc.tipo === 'retomada';
     /* missões */
     if (tipo === 'revisao') {
       var rv = revisaoDe(sem) || {};
       var tm = S.tmp['rev' + sem] || { v: rv.vitoria || '', t: rv.travou || '', a: rv.ajuste || '' };
       h += '<div class="card mis ' + (feitoDia(d) ? 'feito' : '') + '" style="display:block"><div class="tag" style="color:var(--silver)">Revisão da semana ' + sem + '</div><h3>' + esc(S0.tema) + '</h3><p>' + esc(S0.resumo) + '</p>' + formRev(sem, tm) + '</div>';
     } else if (tipo === 'final') {
+      if (dica) h += '<div class="dica"><span class="mini"></span><p>Concluiu a tarefa? <b>Toca no quadrado vazio</b> da direita pra registrar.</p></div>';
       h += '<div class="card mis ' + (ci.feito && ci.feito.final ? 'feito' : (dica ? 'hint' : '')) + '"><div class="body"><div class="tag red">Último dia</div><h3>' + esc(DIA90.titulo) + '</h3><p>' + esc(DIA90.texto) + '</p><p class="small muted">Escreve numa nota do celular ou num papel. Isso é só teu.</p></div>' +
         chkBtn('final', d, ci.feito && ci.feito.final) + '</div>';
+    } else if (!solo) {
+      areas.forEach(function (a) { h += misCard(a, d, ci, abrir, false, false); });
     } else {
-      areas.forEach(function (a) {
-        var M = missaoDoDia(a, d), A = AREAS[a], on = ci.feito && ci.feito[a];
-        h += '<div class="card mis ' + (on ? 'feito' : (dica ? 'hint' : '')) + '"><div class="body"><div class="tag" style="color:' + A.cor + '">' + esc(A.nome) + '</div><h3>' + esc(M.titulo) + '</h3><p>' + esc(M.texto) + '</p>' +
-          '<details ' + (eHoje && mc.tipo === 'retomada' ? 'open' : '') + '><summary>Dia puxado? Versão mínima</summary><p style="margin:4px 0 0">' + esc(A.minimo) + '</p>' +
-          (a === 'fe' ? '<p class="foco">Foco da semana: ' + esc(S0.fe) + '</p>' : '') + '</details></div>' +
-          chkBtn(a, d, on) + '</div>';
-      });
+      if (areas.length > 1) {
+        h += '<div class="passos">' + areas.map(function (a) { return '<button class="pst ' + (feitoA(a) ? 'ok' : '') + (foco === a ? ' at' : '') + '" data-act="foco" data-k="' + a + '">' + (feitoA(a) ? checkSvg() : '') + esc(AREAS[a].curto) + '</button>'; }).join('') + '</div>';
+      }
+      if (etapa === 'escolha') {
+        h += '<div class="escolha"><h2>' + (nFeitas ? 'Boa! Qual é a próxima?' : 'Por qual área tu quer começar hoje?') + '</h2><p class="muted" style="margin:6px 0 0">Uma missão por vez. Quando terminar uma, o app te leva pra próxima.</p></div>';
+        pend.forEach(function (a) {
+          var A = AREAS[a], M = missaoDoDia(a, d);
+          h += '<button class="area" data-act="foco" data-k="' + a + '"><div class="ic" style="color:' + A.cor + '">' + esc(A.curto.charAt(0)) + '</div><div><h3>' + esc(A.nome) + '</h3><p>' + esc(M.titulo) + '</p></div><span class="go">›</span></button>';
+        });
+      } else if (etapa === 'missao') {
+        var outras = pend.filter(function (x) { return x !== foco; }).length;
+        if (areas.length > 1) h += '<div class="passo">' + (feitoA(foco) ? 'Missão feita' : 'Missão ' + (nFeitas + 1) + ' de ' + areas.length) + '</div>';
+        if (areas.length > 1 && (outras || feitoA(foco))) h += '<button class="voltar" data-act="focoVoltar">‹ ' + (outras ? 'Escolher outra área' : 'Voltar') + '</button>';
+        if (dica) h += '<div class="dica"><span class="mini"></span><p>Concluiu a tarefa? <b>Toca no quadrado vazio</b> da direita pra registrar.</p></div>';
+        h += misCard(foco, d, ci, abrir, dica, true);
+      } else {
+        h += '<div class="card feita"><div class="ok-ic">' + checkSvg() + '</div><div><h3>Missões de hoje concluídas</h3><p class="muted" style="margin:4px 0 0">Boa, ' + esc(primeiroNome()) + '! Tu fez tudo por hoje.</p></div></div>';
+      }
     }
     /* humor + nota */
-    if (tipo !== 'revisao') {
+    if (tipo !== 'revisao' && (!solo || etapa === 'fim')) {
       var hv = ['Pesado', 'Ruim', 'Ok', 'Bom', 'Ótimo'], hb = '';
       for (var i = 1; i <= 5; i++) hb += '<button class="' + (ci.humor === i ? 'on' : '') + '" data-act="humor" data-v="' + i + '" data-d="' + d + '"><b>' + i + '</b>' + hv[i - 1] + '</button>';
-      var pend = eHoje && !ci.humor;
-      h += '<div class="card ' + (pend ? 'fecha' : '') + '"><div class="hh"><h3>' + (eHoje ? 'Fim do dia: como foi o teu dia?' : 'Como foi esse dia?') + '</h3>' + (pend ? '<span class="falta">Falta responder</span>' : (eHoje ? '<span class="resp">Respondido</span>' : '')) + '</div>' +
-        (eHoje ? '<p class="small muted" style="margin:6px 0 0">Antes de dormir, dá uma nota de 1 a 5 pro teu dia. É isso que fecha o teu dia.</p>' : '') + '<div class="humor">' + hb + '</div>' +
+      var pend2 = eHoje && !ci.humor;
+      h += '<div class="card ' + (pend2 ? 'fecha' : '') + '"><div class="hh"><h3>' + (eHoje ? 'Fim do dia: como foi o teu dia?' : 'Como foi esse dia?') + '</h3>' + (pend2 ? '<span class="falta">Falta responder</span>' : (eHoje ? '<span class="resp">Respondido</span>' : '')) + '</div>' +
+        (pend2 ? '<p class="aviso"><b>Responde só quando o teu dia acabar.</b> Se tu terminou tudo cedo, tá tudo certo: volta aqui antes de dormir e dá uma nota de 1 a 5. É isso que fecha o teu dia.</p>' : '') + '<div class="humor">' + hb + '</div>' +
         '<input class="inp" id="nota" maxlength="140" placeholder="Uma linha sobre o teu dia (opcional)" value="' + esc(ci.nota || '') + '" data-d="' + d + '" style="margin-top:8px"></div>';
     }
     if (eHoje && mc.tipo !== 'retomada') h += '<div class="card comp"><div class="who">' + (mc.tipo === 'ok' ? 'Dia registrado' : 'Frase do dia') + '</div><p>' + esc(String(mc.t).replace(/^Dia \d+\.\s*/, '')) + '</p></div>';
-    if (eHoje && tipo !== 'revisao' && pushSuportado() && Notification.permission === 'default' && !ls('mg_push') && !ls('mg_push_x')) {
+    if (eHoje && tipo !== 'revisao' && (!solo || etapa === 'fim') && pushSuportado() && Notification.permission === 'default' && !ls('mg_push') && !ls('mg_push_x')) {
       h += '<div class="card pushi"><div><b>Quer um lembrete no fim do dia?</b><p class="small muted" style="margin:4px 0 0">A gente te avisa pra contar como foi o teu dia.</p></div><button class="btn sm" data-act="pushOn">Ativar</button></div><p class="small" style="text-align:center;margin:0"><a href="#/hoje" class="muted" data-act="pushX">Agora não</a></p>';
     }
     h += '</div></div>' + nav('hoje');
     render(h);
     var nota = $('#nota'); if (nota) nota.addEventListener('blur', function () { var dd = +nota.getAttribute('data-d'); var c = getCi(dd), v = nota.value.slice(0, 140); if ((c ? c.nota || '' : '') !== v) { setCi(dd, { nota: v }); agendar(dd); } });
+    introAuto(eHoje, sem);
   }
   function formRev(sem, tm) {
     return '<label class="lb">Qual foi tua vitória da semana?</label><textarea class="inp" data-rev="v" maxlength="500">' + esc(tm.v) + '</textarea>' +
@@ -332,13 +365,22 @@
       '<label class="lb">O que tu vai ajustar na próxima semana?</label><textarea class="inp" data-rev="a" maxlength="500">' + esc(tm.a) + '</textarea>' +
       '<button class="btn block" style="margin-top:14px" data-act="salvarRev" data-s="' + sem + '">Salvar revisão</button>';
   }
+  function naTelaHoje() { var p = location.hash.replace(/^#\/?/, '').split('/')[0]; return p === '' || p === 'hoje'; }
   ACTS.toggle = function (t) {
     var d = +t.getAttribute('data-d'), k = t.getAttribute('data-k'), c = getCi(d), f = {};
     if (c && c.feito) for (var x in c.feito) f[x] = c.feito[x];
+    clearTimeout(S.tmp.tf);
     f[k] = !f[k]; setCi(d, { feito: f }); enfileirar(d);
     var card = t.closest('.mis'); if (card) card.classList.toggle('feito', !!f[k]);
+    if (f[k] && k !== 'final' && d === diaAtual() && card && card.classList.contains('solo')) {
+      var cap = t.querySelector('.cap'); if (cap) cap.textContent = 'Feito';
+      S.tmp.tf = setTimeout(function () { if (naTelaHoje()) { S.tmp.foco = null; telaDiaRefresh(d); window.scrollTo(0, 0); } }, 800);
+      return;
+    }
     telaDiaRefresh(d);
   };
+  ACTS.foco = function (t) { S.tmp.foco = t.getAttribute('data-k'); telaDia(0); window.scrollTo(0, 0); };
+  ACTS.focoVoltar = function () { S.tmp.foco = null; telaDia(0); window.scrollTo(0, 0); };
   function telaDiaRefresh(d) { var y = window.scrollY, n = $('#nota'); var v = n ? n.value : null; telaDia(d === diaAtual() ? 0 : d); if (v != null && $('#nota')) $('#nota').value = v; window.scrollTo(0, y); }
   ACTS.humor = function (t) { var d = +t.getAttribute('data-d'), v = +t.getAttribute('data-v'), c = getCi(d); setCi(d, { humor: c && c.humor === v ? null : v }); enfileirar(d); telaDiaRefresh(d); };
   ACTS.gatilho = function () {
@@ -362,27 +404,73 @@
   };
 
   /* ---------- introdução (depois de escolher as áreas) ---------- */
-  function introSlides() {
-    var m = S.data.membro, tick = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  function semMissoes(a, sem) { var o = [], d, M; for (d = (sem - 1) * 7 + 1; d <= Math.min(sem * 7, 90); d++) { M = missaoDoDia(a, d); if (M.tipo === 'missao') o.push(M.titulo); } return o; }
+  function introSlides(modo) {
+    var m = S.data.membro, hj = diaAtual(), sem = semanaDoDia(hj), S0 = SEMANAS[sem - 1], fase = FASES[S0.fase], nome = esc(primeiroNome()), sl = [], i;
+    var tick = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
     var frase = String(MSG_DIA[0] || '').replace(/^Dia \d+\.\s*/, '');
-    return [
-      { v: '<img class="il" src="../assets/logo.png" alt="MG">', t: 'Bora, ' + esc(primeiroNome()) + '.', p: 'Tu escolheu: <b>' + esc(nomeAreas(m.areas)) + '</b>.<br>Agora são 90 dias, um de cada vez.' },
-      { v: '<div class="ph"><i></i><i></i><i></i></div><div class="phl"><span class="on">Fundação</span><span>Constância</span><span>Identidade</span></div>', t: 'Fase 1 · Fundação', p: 'Parar de adiar e começar.<br>Os primeiros 28 dias são pra criar o ritmo.' },
-      { v: '<div class="mk"><div class="mkb"><b>Tua missão do dia</b><small>Faz e volta aqui</small></div><div class="mkc"><span class="mkbox">' + tick + '</span><em>Toca aqui</em></div><span class="mkfi"></span></div>', t: 'Registrar é só um toque', p: 'Fez a tarefa? Toca no <b>quadrado da direita</b> e ele fica verde.' },
-      { v: '<div class="hm"><span><b>1</b></span><span><b>2</b></span><span><b>3</b></span><span><b>4</b></span><span><b>5</b></span></div><div class="fr"><small>Frase do dia</small><q>' + esc(frase) + '</q></div>', t: 'No fim do dia, conta como foi', p: 'Antes de dormir, dá uma nota de 1 a 5 pro teu dia e lê a frase do dia. Leva 10 segundos.' }
-    ];
+    var logo = '<img class="il" src="../assets/logo.png" alt="MG">';
+    if (modo === 'inicio') sl.push({ v: logo, t: 'Bora, ' + nome + '.', p: 'Tu escolheu: <b>' + esc(nomeAreas(m.areas)) + '</b>.<br>Agora são 90 dias, um de cada vez.' });
+    if (modo === 'inicio' || sem === 1 || sem === 5 || sem === 9) {
+      var bars = '', labs = '';
+      for (i = 1; i <= 3; i++) { bars += '<i class="' + (i <= S0.fase ? 'on' : '') + '"></i>'; labs += '<span class="' + (i === S0.fase ? 'on' : '') + '">' + FASES[i].nome + '</span>'; }
+      sl.push({ v: '<div class="ph">' + bars + '</div><div class="phl">' + labs + '</div>', t: 'Fase ' + S0.fase + ' · ' + fase.nome, p: esc(fase.frase) + '.' + (S0.fase === 1 ? '<br>Os primeiros 28 dias são pra criar o ritmo.' : '') });
+    }
+    sl.push({ v: '<div class="wk"><small>Semana</small><b>' + sem + '</b><small>de 13</small></div>', t: esc(S0.tema), p: (modo === 'inicio' ? 'Essa vai ser a tua primeira semana.<br>' : '') + esc(S0.resumo) });
+    m.areas.forEach(function (a) {
+      var A = AREAS[a];
+      sl.push({ v: '<div class="abg" style="color:' + A.cor + ';border-color:' + A.cor + '">' + esc(A.curto.charAt(0)) + '</div>', sm: 1, t: esc(A.nome),
+        p: (a === 'fe' ? '<b>Foco da semana:</b> ' + esc(S0.fe) + '<br>' : '') + 'Uma tarefa pequena por dia. Nesta semana tu vai fazer:',
+        l: semMissoes(a, sem).map(esc) });
+    });
+    if (modo === 'inicio') {
+      sl.push({ v: '<div class="mk"><div class="mkb"><b>Tua missão do dia</b><small>Faz e volta aqui</small></div><div class="mkc"><span class="mkbox">' + tick + '</span><em>Toca aqui</em></div><span class="mkfi"></span></div>', t: 'Uma missão por vez', p: 'Fez a tarefa? Toca no <b>quadrado da direita</b> e ele fica verde. Aí o app te leva pra próxima, até fechar o dia.' });
+      sl.push({ v: '<div class="hm"><span><b>1</b></span><span><b>2</b></span><span><b>3</b></span><span><b>4</b></span><span><b>5</b></span></div><div class="fr"><small>Frase do dia</small><q>' + esc(frase) + '</q></div>', t: 'No fim do dia, conta como foi', p: 'Quando o teu dia acabar, antes de dormir, dá uma nota de 1 a 5 e lê a frase do dia. Leva 10 segundos.' });
+    }
+    sl.push({ v: logo, t: modo === 'inicio' ? 'Tudo pronto, ' + nome + '.' : 'Bora pra semana ' + sem + ', ' + nome + '.', p: 'O dia ' + hj + ' de 90 te espera.' });
+    return sl;
   }
   function introRender() {
     var o = $('#intro'); if (!o) return;
-    var sl = introSlides(), i = S.tmp.introI || 0, s = sl[i], last = i === sl.length - 1;
+    var sl = introSlides(S.tmp.introM), i = S.tmp.introI || 0, s = sl[i], last = i === sl.length - 1, d = 0.1, h = '';
     var dots = sl.map(function (x, k) { return '<i class="' + (k === i ? 'on' : '') + '"></i>'; }).join('');
-    o.innerHTML = '<div class="sk">' + (last ? '' : '<button data-act="introFim">Pular</button>') + '</div><div class="sl"><div class="vis">' + s.v + '</div><h2>' + s.t + '</h2><p>' + s.p + '</p></div>' +
-      '<div class="dots">' + dots + '</div><button class="btn block nx" data-act="introNext">' + (last ? 'Ir pro dia 1' : 'Próximo') + '</button>';
+    h += '<div class="vis rv' + (s.sm ? ' sm' : '') + '" style="--d:' + d + 's">' + s.v + '</div>'; d += 0.6;
+    h += '<h2 class="rv" style="--d:' + d + 's">' + s.t + '</h2>'; d += 0.8;
+    if (s.p) { h += '<p class="rv" style="--d:' + d + 's">' + s.p + '</p>'; d += 0.9; }
+    if (s.l && s.l.length) { h += '<ul class="rl">' + s.l.map(function (x) { var r = '<li class="rv" style="--d:' + d + 's">' + x + '</li>'; d += 0.65; return r; }).join('') + '</ul>'; }
+    var hd = d + 0.4;
+    o.classList.remove('all');
+    o.innerHTML = '<div class="sk">' + (last ? '' : '<button data-act="introFim">Pular</button>') + '</div><div class="sl">' + h + '</div>' +
+      '<div class="dots">' + dots + '</div><div class="hint rv" style="--d:' + hd + 's">' + (last ? 'Toque na tela para começar' : 'Toque na tela para continuar') + '</div>';
+    S.tmp.introOk = false; clearTimeout(S.tmp.introTm);
+    S.tmp.introTm = setTimeout(function () { S.tmp.introOk = true; }, (hd + 0.6) * 1000);
   }
-  function showIntro() { var o = $('#intro'); if (o) o.remove(); o = document.createElement('div'); o.id = 'intro'; o.className = 'intro'; document.body.appendChild(o); S.tmp.introI = 0; introRender(); }
-  ACTS.intro = function () { showIntro(); };
-  ACTS.introNext = function () { if ((S.tmp.introI || 0) >= introSlides().length - 1) { ACTS.introFim(); return; } S.tmp.introI = (S.tmp.introI || 0) + 1; introRender(); };
-  ACTS.introFim = function () { var o = $('#intro'); if (o) o.remove(); location.hash = '#/hoje'; route(); window.scrollTo(0, 0); };
+  function showIntro(modo) {
+    var o = $('#intro'); if (o) o.remove();
+    o = document.createElement('div'); o.id = 'intro'; o.className = 'intro'; o.setAttribute('data-act', 'introNext'); document.body.appendChild(o);
+    S.tmp.introI = 0; S.tmp.introM = modo || (diaAtual() <= 7 ? 'inicio' : 'semana'); introRender();
+  }
+  function introAuto(eHoje, sem) {
+    if (!eHoje || !S.code || $('#intro')) return;
+    var v = ls('mg_sem_' + S.code);
+    if (v === String(sem)) return;
+    showIntro(v == null && diaAtual() <= 7 ? 'inicio' : 'semana');
+  }
+  ACTS.intro = function () { showIntro(diaAtual() <= 7 ? 'inicio' : 'semana'); };
+  ACTS.introNext = function () {
+    var o = $('#intro'); if (!o) return;
+    if (!S.tmp.introOk) { o.classList.add('all'); S.tmp.introOk = true; clearTimeout(S.tmp.introTm); return; }
+    var n = introSlides(S.tmp.introM).length;
+    if ((S.tmp.introI || 0) >= n - 1) { ACTS.introFim(); return; }
+    S.tmp.introI = (S.tmp.introI || 0) + 1; introRender();
+  };
+  ACTS.introFim = function (t, e) {
+    if (e && e.stopPropagation) e.stopPropagation();
+    clearTimeout(S.tmp.introTm);
+    var o = $('#intro'); if (o) o.remove();
+    ls('mg_sem_' + S.code, String(semanaDoDia(diaAtual())));
+    location.hash = '#/hoje'; route(); window.scrollTo(0, 0);
+  };
 
 
   /* ---------- lembrete do fim do dia (notificação) ---------- */
