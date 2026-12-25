@@ -74,24 +74,25 @@
   function revisaoDe(sem) { var a = S.data.revisoes; for (var i = 0; i < a.length; i++) if (a[i].semana === sem) return a[i]; return null; }
   function faseDoDia(d) { return SEMANAS[semanaDoDia(d) - 1].fase; }
   function nomeAreas(ids) { return ids.map(function (a) { return AREAS[a].curto; }).join(' · '); }
-  function primeiroNome() { return String(S.data.membro.nome || '').split(' ')[0]; }
+  function primeiroNome() { var m = S.data.membro, a = String(m.apelido || '').trim(); return a || String(m.nome || '').split(' ')[0]; }
 
-  function msgCompanheiro(d) {
+  function msgCompanheiro(d) { var r = msgCompanheiroBase(d); r.t = String(r.t).replace(/\{nome\}/g, primeiroNome()); return r; }
+  function msgCompanheiroBase(d) {
     var fr = faltasRecentes(d), feitoHoje = feitoDia(d), seq = sequencia(), perdidos = fr.n;
     var nome = primeiroNome();
     if (feitoHoje) {
       var c = getCi(d), tot = 0, ok = 0;
       for (var k in c.feito) { tot++; if (c.feito[k]) ok++; }
-      var marcos = { 3: 'Três dias seguidos. Já dá pra sentir o ritmo.', 7: 'Sete dias seguidos. Uma semana inteira: isso é rotina nascendo.', 14: 'Duas semanas sem quebrar. Tu tá provando algo pra ti mesmo.', 21: 'Vinte e um dias seguidos. Tá ficando difícil de parar.', 30: 'Trinta dias seguidos. Isso poucos fazem.', 45: 'Quarenta e cinco dias seguidos. Tu virou outra pessoa nesse ritmo.', 60: 'Sessenta dias seguidos. Isso já é identidade.', 75: 'Setenta e cinco dias seguidos. Falta pouco, segue firme.', 90: 'Noventa dias seguidos. Tu fez o que prometeu.' };
+      var marcos = { 3: 'Três dias seguidos, {nome}. Já dá pra sentir o ritmo.', 7: 'Sete dias seguidos, {nome}. Uma semana inteira: isso é rotina nascendo.', 14: 'Duas semanas sem quebrar, {nome}. Tu tá provando algo pra ti mesmo.', 21: 'Vinte e um dias seguidos, {nome}. Tá ficando difícil de parar.', 30: 'Trinta dias seguidos, {nome}. Isso poucos fazem.', 45: 'Quarenta e cinco dias seguidos, {nome}. Tu virou outra pessoa nesse ritmo.', 60: 'Sessenta dias seguidos, {nome}. Isso já é identidade.', 75: 'Setenta e cinco dias seguidos, {nome}. Falta pouco, segue firme.', 90: 'Noventa dias seguidos, {nome}. Tu fez o que prometeu.' };
       if (marcos[seq]) return { t: marcos[seq], tipo: 'ok' };
-      if (tot > 1 && ok === tot) return { t: 'Dia completo, ' + nome + '. Tudo marcado. Descansa que amanhã tem mais.', tipo: 'ok' };
-      return { t: 'Dia ' + d + ' registrado. Cada dia marcado conta. Amanhã a gente segue.', tipo: 'ok' };
+      if (tot > 1 && ok === tot) return { t: 'Dia completo, {nome}. Tudo marcado. Descansa que amanhã tem mais.', tipo: 'ok' };
+      return { t: 'Dia ' + d + ' registrado, {nome}. Cada dia marcado conta. Amanhã a gente segue.', tipo: 'ok' };
     }
     if (d === 1) return { t: MSG_DIA[0], tipo: 'normal' };
-    if (!fr.achou) return { t: 'Tu começou, mas ainda não marcou nenhum dia. Sem drama: faz só a versão mínima agora e o desafio começa de verdade.', tipo: 'retomada' };
-    if (perdidos >= 1) return { t: 'Tu ficou ' + perdidos + (perdidos === 1 ? ' dia' : ' dias') + ' sem marcar, e tá tudo bem. O que importa é voltar. Hoje, só a versão mínima já conta.', tipo: 'retomada' };
+    if (!fr.achou) return { t: 'Tu começou, {nome}, mas ainda não marcou nenhum dia. Sem drama: faz só a versão mínima agora e o desafio começa de verdade.', tipo: 'retomada' };
+    if (perdidos >= 1) return { t: 'Tu ficou ' + perdidos + (perdidos === 1 ? ' dia' : ' dias') + ' sem marcar, {nome}, e tá tudo bem. O que importa é voltar. Hoje, só a versão mínima já conta.', tipo: 'retomada' };
     var ontem = getCi(d - 1);
-    if (ontem && ontem.humor && ontem.humor <= 2) return { t: 'Ontem tu marcou um dia pesado. Hoje vai leve: faz o essencial e respira. Dia ruim também faz parte.', tipo: 'normal' };
+    if (ontem && ontem.humor && ontem.humor <= 2) return { t: 'Ontem tu marcou um dia pesado, {nome}. Hoje vai leve: faz o essencial e respira. Dia ruim também faz parte.', tipo: 'normal' };
     return { t: MSG_DIA[d - 1] || MSG_DIA[89], tipo: 'normal' };
   }
 
@@ -141,6 +142,7 @@
     if (!S.code) return telaLogin();
     if (!S.data) return S.erro ? telaBloqueio(S.erro) : telaCarregando();
     var m = S.data.membro;
+    if (!m.apelido) return telaNome();
     if (!m.areas || !m.areas.length || p[0] === 'areas') return telaAreas();
     if (p[0] === 'jornada') return telaJornada();
     if (p[0] === 'perfil') return telaPerfil();
@@ -199,6 +201,30 @@
   ACTS.tentar = function () { telaCarregando(); carregar().then(route); };
   ACTS.sair = function () { ls('mg_code', null); ls('mg_cache', null); ls('mg_pend', null); S.code = null; S.data = null; S.erro = null; S.pend = {}; location.hash = ''; telaLogin(); };
 
+  /* ---------- nome da pessoa (antes de entrar no acompanhamento) ---------- */
+  function telaNome() {
+    var sug = String(S.data.membro.nome || '').split(' ')[0];
+    render('<div class="center"><img class="logo" src="../assets/logo.png" alt="MG"><h1 style="font-size:28px">Como tu quer ser chamado?</h1><p class="sub">É assim que o app vai te receber todo dia.</p>' +
+      '<input class="inp" id="nm" maxlength="30" autocomplete="given-name" value="' + esc(sug) + '" placeholder="Teu nome"><div class="err" id="err" style="text-align:center"></div>' +
+      '<button class="btn block" data-act="nomeOk">Continuar</button></div>', 'nonav');
+  }
+  function salvarNome(v, t, rotulo, fim) {
+    t.disabled = true; t.textContent = 'Salvando…';
+    rpc('salvar_nome', { p_codigo: S.code, p_nome: v }).then(function (r) {
+      t.disabled = false; t.textContent = rotulo;
+      if (!r.ok) { fim(false); return; }
+      S.data.membro.apelido = r.apelido; ls('mg_cache', JSON.stringify(S.data)); fim(true);
+    }).catch(function () { t.disabled = false; t.textContent = rotulo; fim(false, 'Sem conexão. Tenta de novo.'); });
+  }
+  ACTS.nomeOk = function (t) {
+    var v = ($('#nm').value || '').trim(); if (!v) { $('#err').textContent = 'Escreve teu nome.'; return; }
+    salvarNome(v, t, 'Continuar', function (ok, msg) { if (ok) route(); else $('#err').textContent = msg || 'Não deu pra salvar. Tenta de novo.'; });
+  };
+  ACTS.nomePerfil = function (t) {
+    var v = ($('#nmp').value || '').trim(); if (!v) { toast('Escreve teu nome.'); return; }
+    salvarNome(v, t, 'Salvar', function (ok, msg) { if (ok) { toast('Nome salvo'); route(); } else toast(msg || 'Não deu pra salvar.'); });
+  };
+
   /* ---------- escolha de áreas ---------- */
   function telaAreas() {
     var m = S.data.membro, lim = m.limite || 1;
@@ -210,7 +236,7 @@
         '<div><h3>' + esc(A.nome) + '</h3><p>' + esc(A.desc) + '</p></div><div class="ck"></div></button>';
     }).join('');
     render('<div class="wrap nonav">' + topo() + '<div class="stack">' +
-      '<div><h1 style="font-size:30px">' + (primeira ? 'Onde tu quer evoluir?' : 'Trocar de área') + '</h1>' +
+      '<div><h1 style="font-size:30px">' + (primeira ? esc(primeiroNome()) + ', onde tu quer evoluir?' : 'Trocar de área') + '</h1>' +
       '<p class="muted" style="margin-top:8px">' + (lim === 1 ? 'Teu pacote inclui <b class="silver">1 área</b>. Escolhe a que mais pesa na tua vida agora.' : 'Teu pacote inclui <b class="silver">até ' + lim + ' áreas</b>. Dica: quanto menos áreas, mais fácil de manter. Escolhe de 1 a ' + lim + '.') + '</p></div>' +
       cards + (primeira ? '' : '<p class="small muted">Trocar de área não apaga teu histórico nem a contagem dos teus dias.</p>') +
       '</div><div class="sticky"><div class="err" id="err" style="text-align:center"></div><button class="btn block" data-act="areasOk">' + (primeira ? 'Começar meu desafio' : 'Salvar') + '</button>' +
@@ -248,7 +274,7 @@
     h += '<div class="wrap">' + topo(S.offline ? '<span class="chip">Sem conexão</span>' : '');
     h += '<div class="stack">';
     var mc = eHoje ? msgCompanheiro(d) : null, nenhum = !feitoDia(d), dica = eHoje && nenhum && tipo !== 'revisao';
-    h += '<div class="dia-hd"><div class="kick">Semana ' + sem + ' · ' + esc(S0.tema) + '</div><h1>Dia ' + d + ' <span class="muted" style="font-size:20px">de 90</span></h1>' +
+    h += '<div class="dia-hd">' + (eHoje ? '<div class="oi">Bem-vindo(a), <b>' + esc(primeiroNome()) + '</b></div>' : '') + '<div class="kick">Semana ' + sem + ' · ' + esc(S0.tema) + '</div><h1>Dia ' + d + ' <span class="muted" style="font-size:20px">de 90</span></h1>' +
       '<div class="bar"><i style="width:' + Math.round(d / 90 * 100) + '%"></i></div>' +
       '<div class="stats"><span class="chip">Sequência: <b>' + seq + '</b></span><span class="chip">Dias feitos: <b>' + tot + '</b></span></div></div>';
     if (!eHoje) h += '<div class="card" style="border-color:#4a4a52">Tu tá revendo o <b>dia ' + d + '</b>. Pode ajustar o que marcou. <a href="#/hoje">Voltar pra hoje</a></div>';
@@ -275,7 +301,9 @@
     if (tipo !== 'revisao') {
       var hv = ['Pesado', 'Ruim', 'Ok', 'Bom', 'Ótimo'], hb = '';
       for (var i = 1; i <= 5; i++) hb += '<button class="' + (ci.humor === i ? 'on' : '') + '" data-act="humor" data-v="' + i + '" data-d="' + d + '"><b>' + i + '</b>' + hv[i - 1] + '</button>';
-      h += '<div class="card"><h3>Como foi o dia?</h3><div class="humor">' + hb + '</div>' +
+      var pend = eHoje && !ci.humor;
+      h += '<div class="card ' + (pend ? 'fecha' : '') + '"><div class="hh"><h3>' + (eHoje ? 'Fim do dia: como foi o teu dia?' : 'Como foi esse dia?') + '</h3>' + (pend ? '<span class="falta">Falta responder</span>' : (eHoje ? '<span class="resp">Respondido</span>' : '')) + '</div>' +
+        (eHoje ? '<p class="small muted" style="margin:6px 0 0">Antes de dormir, dá uma nota de 1 a 5 pro teu dia. É isso que fecha o teu dia.</p>' : '') + '<div class="humor">' + hb + '</div>' +
         '<input class="inp" id="nota" maxlength="140" placeholder="Uma linha sobre o teu dia (opcional)" value="' + esc(ci.nota || '') + '" data-d="' + d + '" style="margin-top:8px"></div>';
     }
     if (eHoje && mc.tipo !== 'retomada') h += '<div class="card comp"><div class="who">' + (mc.tipo === 'ok' ? 'Dia registrado' : 'Frase do dia') + '</div><p>' + esc(String(mc.t).replace(/^Dia \d+\.\s*/, '')) + '</p></div>';
@@ -326,7 +354,7 @@
       { v: '<img class="il" src="../assets/logo.png" alt="MG">', t: 'Bora, ' + esc(primeiroNome()) + '.', p: 'Tu escolheu: <b>' + esc(nomeAreas(m.areas)) + '</b>.<br>Agora são 90 dias, um de cada vez.' },
       { v: '<div class="ph"><i></i><i></i><i></i></div><div class="phl"><span class="on">Fundação</span><span>Constância</span><span>Identidade</span></div>', t: 'Fase 1 · Fundação', p: 'Parar de adiar e começar.<br>Os primeiros 28 dias são pra criar o ritmo.' },
       { v: '<div class="mk"><div class="mkb"><b>Tua missão do dia</b><small>Faz e volta aqui</small></div><div class="mkc"><span class="mkbox">' + tick + '</span><em>Toca aqui</em></div><span class="mkfi"></span></div>', t: 'Registrar é só um toque', p: 'Fez a tarefa? Toca no <b>quadrado da direita</b> e ele fica verde.' },
-      { v: '<div class="hm"><span><b>1</b></span><span><b>2</b></span><span><b>3</b></span><span><b>4</b></span><span><b>5</b></span></div><div class="fr"><small>Frase do dia</small><q>' + esc(frase) + '</q></div>', t: 'Depois, conta como foi', p: 'Dá uma nota pro teu dia e lê a frase do dia. É isso, todo dia.' }
+      { v: '<div class="hm"><span><b>1</b></span><span><b>2</b></span><span><b>3</b></span><span><b>4</b></span><span><b>5</b></span></div><div class="fr"><small>Frase do dia</small><q>' + esc(frase) + '</q></div>', t: 'No fim do dia, conta como foi', p: 'Antes de dormir, dá uma nota de 1 a 5 pro teu dia e lê a frase do dia. Leva 10 segundos.' }
     ];
   }
   function introRender() {
@@ -341,19 +369,6 @@
   ACTS.introNext = function () { if ((S.tmp.introI || 0) >= introSlides().length - 1) { ACTS.introFim(); return; } S.tmp.introI = (S.tmp.introI || 0) + 1; introRender(); };
   ACTS.introFim = function () { var o = $('#intro'); if (o) o.remove(); location.hash = '#/hoje'; route(); window.scrollTo(0, 0); };
 
-  /* ---------- pausa de 10 segundos ---------- */
-  ACTS.pausa = function () {
-    var o = document.createElement('div'); o.className = 'ov run'; o.id = 'ov';
-    o.innerHTML = '<h2>Respira</h2><p>Dez segundos antes de decidir. Só isso.</p><div class="ring"><svg viewBox="0 0 190 190"><circle class="bgc" cx="95" cy="95" r="85"/><circle class="fg" cx="95" cy="95" r="85"/></svg><div class="n" id="ovn">10</div></div><p id="ovt">Solta o ar devagar.</p><button class="btn block" id="ovb" style="max-width:320px;margin-top:20px;display:none" data-act="pausaFim">Voltar pra minha missão</button>';
-    document.body.appendChild(o);
-    var n = 10, iv = setInterval(function () {
-      n--; var e = $('#ovn'); if (!e) { clearInterval(iv); return; }
-      e.textContent = n;
-      if (n === 6) $('#ovt').textContent = 'Pensa em por que tu começou.';
-      if (n <= 0) { clearInterval(iv); e.textContent = '0'; $('#ovt').textContent = 'Agora tu decide. Qual é o passo menor que tu consegue dar?'; $('#ovb').style.display = 'flex'; }
-    }, 1000);
-  };
-  ACTS.pausaFim = function () { var o = $('#ov'); if (o) o.remove(); };
 
   /* ---------- jornada ---------- */
   function telaJornada() {
@@ -395,8 +410,8 @@
       '<p style="margin:0">Áreas: <b>' + esc(nomeAreas(m.areas)) + '</b></p>' +
       (m.valido_ate ? '<p style="margin:6px 0 0">Acesso até <b>' + fmt(m.valido_ate) + '</b>' + (rest != null ? ' <span class="muted">(' + (rest >= 0 ? rest + ' dias' : 'vencido') + ')</span>' : '') + '</p>' : '') +
       '<div class="acts"><a class="btn sm dark" href="#/areas" data-act="trocarAreas">Trocar áreas</a></div></div>';
+    h += '<div class="card"><h3>Teu nome</h3><p class="small muted" style="margin:6px 0 10px">É assim que o app te chama.</p><input class="inp" id="nmp" maxlength="30" value="' + esc(m.apelido || '') + '"><button class="btn sm" style="margin-top:10px" data-act="nomePerfil">Salvar</button></div>';
     h += '<div class="card"><h3>Teu gatilho</h3><p class="small muted" style="margin:6px 0 10px">Quando eu… eu faço minha missão.</p><input class="inp" id="gat" maxlength="120" value="' + esc(m.gatilho || '') + '" placeholder="Quando eu acordar, eu faço minha missão"><button class="btn sm" style="margin-top:10px" data-act="gatilho">Salvar</button></div>';
-    h += '<div class="card pausa"><p><b>Bateu vontade de desistir ou de rolar o feed?</b><br>Espera só 10 segundos antes de decidir.</p><button class="btn sm dark" data-act="pausa">Pausar 10s</button></div>';
     h += '<div class="card"><h3>Acompanhamento pessoal</h3><p class="muted" style="margin:6px 0 12px">Tua assinatura inclui o nosso acompanhamento. Conta como tá indo, tira dúvida ou pede ajuste.</p>' +
       '<a class="btn block" href="' + waLink('Fala MG! Aqui é ' + m.nome + ', do Desafio MG. ') + '">Falar com a gente</a>' +
       (m.pacote === 1 ? '<a class="btn ghost block" style="margin-top:10px" href="' + waLink('Fala MG! Aqui é ' + m.nome + '. Quero passar pro Pacote 2 (até 3 áreas).') + '">Quero mais áreas</a>' : '') + '</div>';
@@ -411,7 +426,7 @@
 
   function telaFim() {
     var m = S.data.membro;
-    render('<div class="wrap">' + topo() + '<div class="stack"><div class="card comp"><div class="who">Desafio concluído</div><p>Foram 90 dias. Tu cumpriu ' + totalFeitos() + ' deles e a tua melhor sequência foi de ' + melhorSeq() + '. Isso é prova, não discurso.</p></div>' +
+    render('<div class="wrap">' + topo() + '<div class="stack"><div class="card comp"><div class="who">Desafio concluído</div><p>Foram 90 dias, ' + esc(primeiroNome()) + '. Tu cumpriu ' + totalFeitos() + ' deles e a tua melhor sequência foi de ' + melhorSeq() + '. Isso é prova, não discurso.</p></div>' +
       '<div class="big"><div><b>' + totalFeitos() + '</b><span>dias feitos</span></div><div><b>' + melhorSeq() + '</b><span>melhor sequência</span></div><div><b>' + Math.round(totalFeitos() / 90 * 100) + '%</b><span>do desafio</span></div></div>' +
       '<div class="card"><h3>E agora?</h3><p class="muted" style="margin:6px 0 12px">Fala com a gente pra definir os próximos 90 dias: outra área, nível maior ou manter o ritmo com acompanhamento.</p><a class="btn block" href="' + waLink('Fala MG! Aqui é ' + m.nome + '. Terminei os 90 dias do Desafio MG e quero continuar.') + '">Continuar com a gente</a></div>' +
       '<a class="btn ghost block" href="#/dia/90">Rever o dia 90</a><a class="btn ghost block" href="#/jornada">Ver minha jornada</a></div></div>' + nav('hoje'));
