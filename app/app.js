@@ -132,8 +132,6 @@
   function primeiroNome() { var m = S.data.membro, a = String(m.apelido || '').trim(); return a || String(m.nome || '').split(' ')[0]; }
 
   var MARCOS = { 3: 'Três dias seguidos, {nome}. Já dá pra sentir o ritmo.', 7: 'Sete dias seguidos, {nome}. Uma semana inteira: isso é rotina nascendo.', 14: 'Duas semanas sem quebrar, {nome}. Tu tá provando algo pra ti mesmo.', 21: 'Vinte e um dias seguidos, {nome}. Tá ficando difícil de parar.', 30: 'Trinta dias seguidos, {nome}. Isso poucos fazem.', 45: 'Quarenta e cinco dias seguidos, {nome}. Tu virou outra pessoa nesse ritmo.', 60: 'Sessenta dias seguidos, {nome}. Isso já é identidade.', 75: 'Setenta e cinco dias seguidos, {nome}. Falta pouco, segue firme.', 90: 'Noventa dias seguidos, {nome}. Tu fez o que prometeu.' };
-  /* frases do dia que mandam fazer algo hoje: não servem depois que o dia já fechou */
-  var FRASE_ANTES = [5, 13, 17, 38, 39, 46, 61, 62];
   function comNome(t) { return String(t).replace(/\{nome\}/g, primeiroNome()); }
   /* o que o companheiro diz ao abrir o dia: só fala antes da missão se tiver motivo (voltou depois de faltar ou ontem foi pesado) */
   function falaInicio(d) {
@@ -146,7 +144,7 @@
   }
   /* o que o companheiro diz com o dia fechado: marco da sequência ou a frase do dia, uma frase por linha */
   function fraseFecho(d) {
-    var t = MARCOS[sequencia()] || (FRASE_ANTES.indexOf(d) < 0 && MSG_DIA[d - 1]) ||
+    var t = MARCOS[sequencia()] || MSG_DIA[d - 1] ||
       (tudoFeito(d) ? 'Dia completo, {nome}. Tudo marcado. Descansa que amanhã tem mais.' : 'Dia ' + d + ' registrado, {nome}. Cada dia marcado conta. Amanhã a gente segue.');
     return t.replace(/^Dia \d+\.\s*/, '').replace(/([.!?]) +/g, '$1\n').split('\n').map(function (x) { return '<span>' + esc(comNome(x)) + '</span>'; }).join(' ');
   }
