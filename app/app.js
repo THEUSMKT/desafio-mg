@@ -188,7 +188,7 @@
   function route() {
     var h = location.hash.replace(/^#\/?/, ''), p = h.split('/');
     if (p[0] === 'admin') return telaAdmin();
-    if (!S.code) return telaLogin();
+    if (!S.code) return conviteDaUrl() ? telaConvite(conviteDaUrl()) : telaLogin();
     if (!S.data) return S.erro ? telaBloqueio(S.erro) : telaCarregando();
     var m = S.data.membro;
     if (!m.apelido || !m.genero) return telaNome();
@@ -224,6 +224,7 @@
       '<input class="inp code" data-in="codigo" id="cod" placeholder="XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" maxlength="9">' +
       '<div class="err" id="err">' + esc(msg || '') + '</div>' +
       '<button class="btn block" data-act="entrar" style="margin-top:8px">Entrar</button>' +
+      '<button class="btn ghost block" data-act="irConvite" style="margin-top:12px">Tenho um código de convite</button>' +
       '<p class="small muted" style="text-align:center;margin-top:20px">Ainda não tem código?<br><a href="' + waLink('Fala MG! Quero entrar no Desafio MG de 90 dias.') + '">Chama a gente no WhatsApp</a></p></div>', 'nonav');
     var i = $('#cod'); if (i) i.addEventListener('keydown', function (e) { if (e.key === 'Enter') ACTS.entrar(); });
   }
@@ -240,6 +241,40 @@
       ls('mg_code', S.code); telaBloqueio(r.erro);
     });
   };
+  /* ---------- entrada por convite (7 dias grátis, 1 área) ---------- */
+  function conviteDaUrl() { var x = /[?&]c=([A-Za-z0-9-]{6,9})(&|$)/.exec(location.search); return x ? x[1].toUpperCase() : ''; }
+  function limparUrl() { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { } }
+  function telaConvite(cod, msg) {
+    render('<div class="center"><img class="logo" src="../assets/logo.png" alt="MG">' +
+      '<h1 style="font-size:28px">Tu ganhou 7 dias</h1><p class="sub">De graça no Desafio MG, com acompanhamento em 1 área que tu escolher.</p>' +
+      '<label class="lb">Teu nome</label><input class="inp" id="cnm" maxlength="30" autocomplete="given-name" placeholder="Como tu te chama">' +
+      '<label class="lb">Código de convite</label><input class="inp" id="ccv" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="MG-XXXXXX" value="' + esc(cod || '') + '">' +
+      '<div class="err" id="err">' + esc(msg || '') + '</div>' +
+      '<button class="btn block" data-act="cadastrar" style="margin-top:8px">Começar de graça</button>' +
+      '<button class="btn ghost block" data-act="irLogin" style="margin-top:12px">Já tenho código de acesso</button></div>', 'nonav');
+  }
+  ACTS.irConvite = function () { telaConvite(conviteDaUrl()); };
+  ACTS.irLogin = function () { limparUrl(); telaLogin(); };
+  ACTS.cadastrar = function (t) {
+    var nome = ($('#cnm').value || '').trim(), cv = ($('#ccv').value || '').trim();
+    if (nome.length < 2) { $('#err').textContent = 'Coloca o teu nome.'; return; }
+    if (cv.replace(/[^A-Za-z0-9]/g, '').length < 6) { $('#err').textContent = 'Confere o código de convite.'; return; }
+    t.disabled = true; t.textContent = 'Entrando…';
+    function falhou(txt) { t.disabled = false; t.textContent = 'Começar de graça'; $('#err').textContent = txt; }
+    rpc('cadastrar_convite', { p_convite: cv, p_nome: nome }).then(function (r) {
+      if (!r.ok) {
+        var E = { convite_invalido: 'Esse código de convite não existe. Confere com quem te mandou.', convite_indisponivel: 'Esse convite não está valendo agora. Fala com quem te mandou.', limite: 'O limite de convites grátis foi atingido por agora. Chama a gente no WhatsApp.', muitas_tentativas: 'Muitas tentativas. Espera uns minutos.', nome_vazio: 'Coloca o teu nome.' };
+        return falhou(E[r.erro] || 'Não deu. Tenta de novo.');
+      }
+      ls('mg_cache', null); ls('mg_pend', null); S.pend = {}; ls('mg_code', r.codigo); limparUrl(); telaMeuCodigo(r.codigo);
+    }).catch(function () { falhou('Sem conexão. Tenta de novo.'); });
+  };
+  function telaMeuCodigo(cod) {
+    render('<div class="center"><img class="logo" src="../assets/logo.png" alt="MG"><h1 style="font-size:28px">Guarda teu código</h1><p class="sub">É com ele que tu entra de novo, em outro celular ou depois de instalar o app. Tira um print.</p>' +
+      '<div class="codebox">' + esc(cod) + '</div><button class="btn ghost block" data-act="convCopiar" data-c="' + esc(cod) + '">Copiar código</button>' +
+      '<button class="btn block" data-act="comecar" data-c="' + esc(cod) + '" style="margin-top:12px">Já guardei, continuar</button></div>', 'nonav');
+  }
+  ACTS.comecar = function (t) { S.code = t.getAttribute('data-c'); telaCarregando(); carregar().then(function () { location.hash = '#/hoje'; route(); }); };
   function telaBloqueio(erro) {
     var tit = 'Acesso pausado', txt = 'Teu acesso está pausado no momento. Fala com a gente pra resolver.';
     if (erro === 'vencido') { tit = 'Teu acesso venceu'; txt = 'Teus dados estão guardados. Renova com a gente no WhatsApp e tu continua de onde parou.'; }
@@ -765,7 +800,7 @@
     var idade = idadeDe(m.nascimento), mom = ['Quando eu acordar', 'Depois do almoço', 'Quando eu chegar em casa', 'Antes de dormir'];
     var h = '<div class="wrap">' + topo() + '<div class="stack">';
     h += '<div class="card hero"><div class="avw" data-act="fotoPick">' + avatar('lg') + '<span class="camb">' + '<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>' + '</span></div>' +
-      '<div class="hi"><h2>' + esc(primeiroNome()) + '</h2><p class="muted">' + esc(m.nome) + (idade != null ? ' · ' + idade + ' anos' : '') + '</p><span class="badge ativo">' + esc(pk.nome) + '</span>' +
+      '<div class="hi"><h2>' + esc(primeiroNome()) + '</h2><p class="muted">' + esc(m.nome) + (idade != null ? ' · ' + idade + ' anos' : '') + '</p><span class="badge ativo">' + (m.teste ? 'Convidado' : esc(pk.nome)) + '</span>' +
       '<div class="minhas">' + m.areas.map(function (a) { return '<span class="achip" style="--c:' + AREAS[a].cor + '"><i></i>' + esc(AREAS[a].curto) + '</span>'; }).join('') + '</div></div>' +
       '<div class="fa"><button class="btn sm dark" data-act="fotoPick">' + (m.foto ? 'Trocar foto' : 'Colocar foto') + '</button>' + (m.foto ? '<button class="btn sm ghost" data-act="fotoTirar">Remover foto</button>' : '') + '</div>' +
       '<input type="file" id="fotoin" accept="image/*" hidden data-chg="fotoSel"></div>';
@@ -773,7 +808,7 @@
       '<label class="lb">Como tu prefere ser recebido</label>' + genBotoes(m.genero) +
       '<label class="lb">Data de aniversário (opcional)</label><input class="inp" type="date" id="nasc" min="1930-01-01" max="' + esc(String(hoje()).slice(0, 10)) + '" value="' + esc(String(m.nascimento || '').slice(0, 10)) + '">' +
       '<button class="btn sm" style="margin-top:12px" data-act="nomePerfil">Salvar</button></div>';
-    h += '<div class="card"><h3>' + (m.areas.length === 1 ? 'Tua área no acompanhamento' : 'Tuas áreas no acompanhamento') + '</h3><p class="muted" style="margin:4px 0 6px">' + esc(pk.nome) + ' · ' + m.areas.length + ' de ' + pk.areas + (pk.areas === 1 ? ' área' : ' áreas') + '</p>' +
+    h += '<div class="card"><h3>' + (m.areas.length === 1 ? 'Tua área no acompanhamento' : 'Tuas áreas no acompanhamento') + '</h3><p class="muted" style="margin:4px 0 6px">' + (m.teste ? 'Semana grátis' : esc(pk.nome)) + ' · ' + m.areas.length + ' de ' + pk.areas + (pk.areas === 1 ? ' área' : ' áreas') + '</p>' +
       '<div class="alist">' + m.areas.map(function (a) { var A = AREAS[a]; return '<div class="ai"><div class="ic" style="color:' + A.cor + '">' + esc(A.curto.charAt(0)) + '</div><div><b>' + esc(A.nome) + '</b><small>' + esc(A.desc) + '</small></div></div>'; }).join('') + '</div>' +
       (m.valido_ate ? '<p style="margin:6px 0 0">Acesso até <b>' + fmt(m.valido_ate) + '</b>' + (rest != null ? ' <span class="muted">(' + (rest >= 0 ? rest + ' dias' : 'vencido') + ')</span>' : '') + '</p>' : '') +
       '<div class="acts"><a class="btn sm dark" href="#/areas" data-act="trocarAreas">Trocar áreas</a></div></div>';
@@ -781,9 +816,11 @@
       '<div class="passos momentos">' + mom.map(function (x) { return '<button class="pst ' + (m.gatilho === x ? 'at' : '') + '" data-act="gatChip" data-t="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
       '<input class="inp" id="gat" maxlength="120" style="margin-top:12px" value="' + esc(m.gatilho || '') + '" placeholder="Ou escreve o teu. Ex.: depois do treino"><button class="btn sm" style="margin-top:10px" data-act="gatilho">Salvar</button></div>';
     h += '<div class="card"><h3>Lembrete do fim do dia</h3><p class="small muted" style="margin:6px 0 12px">Todo dia, no horário que tu escolher, o app te avisa pra contar como foi o teu dia. Se tu já respondeu, não manda.</p><div id="pushbody"></div></div>';
-    h += '<div class="card"><h3>Acompanhamento pessoal</h3><p class="muted" style="margin:6px 0 12px">Tua assinatura inclui o nosso acompanhamento. Conta como tá indo, tira dúvida ou pede ajuste.</p>' +
+    h += '<div class="card"><h3>Acompanhamento pessoal</h3><p class="muted" style="margin:6px 0 12px">' + (m.teste ? 'Tua semana grátis' : 'Tua assinatura') + ' inclui o nosso acompanhamento. Conta como tá indo, tira dúvida ou pede ajuste.</p>' +
       '<a class="btn block" href="' + waLink('Fala MG! Aqui é ' + m.nome + ', do Desafio MG. ') + '">Falar com a gente</a>' +
-      (m.pacote === 1 ? '<a class="btn ghost block" style="margin-top:10px" href="' + waLink('Fala MG! Aqui é ' + m.nome + '. Quero passar pro Pacote 2 (até 3 áreas).') + '">Quero mais áreas</a>' : '') + '</div>';
+      (m.teste ? '<a class="btn ghost block" style="margin-top:10px" href="' + waLink('Fala MG! Aqui é ' + m.nome + '. Tô na semana grátis e quero assinar o Desafio MG.') + '">Quero assinar</a>' :
+      m.pacote === 1 ? '<a class="btn ghost block" style="margin-top:10px" href="' + waLink('Fala MG! Aqui é ' + m.nome + '. Quero passar pro Pacote 2 (até 3 áreas).') + '">Quero mais áreas</a>' : '') + '</div>';
+    h += '<div class="card"><h3>Teu código de acesso</h3><p class="small muted" style="margin:6px 0 0">Guarda pra entrar de novo. É só teu, não compartilha.</p><div class="codebox cv">' + esc(S.code) + '</div><button class="btn sm dark" data-act="convCopiar" data-c="' + esc(S.code) + '">Copiar</button></div>';
     h += '<div class="card"><h3>Instalar no celular</h3>' + (S.instalar ? '<button class="btn sm" style="margin-top:10px" data-act="instalar">Instalar app</button>' : '<p class="small muted" style="margin:6px 0 0">iPhone: toca em Compartilhar e depois em <b>Adicionar à Tela de Início</b>.<br>Android: menu do navegador e <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</p>') + '</div>';
     h += '<div class="card conv" id="convcard">' + convHtml() + '</div>';
     h += '<button class="btn ghost block" data-act="intro">Rever a introdução</button>';
@@ -795,35 +832,40 @@
   }
   function convHtml() {
     var cv = S.data.membro.convite; if (!cv) return '';
-    var q = cv.qualificados || 0, r = q % 2, lista = cv.lista || [];
-    var h = '<h3>Convida e ganha</h3><p class="small muted" style="margin:6px 0 4px">A cada <b>2 amigos</b> que entrarem com o teu código de convite e fizerem pelo menos <b>2 dias seguidos</b> no acompanhamento, tu ganha <b>1 semana grátis</b> a mais.</p>' +
+    if (S.data.membro.teste) return '<h3>Convida e ganha</h3><p class="small muted" style="margin:6px 0 0">Assinando o Desafio MG tu libera o teu convite e ganha semanas grátis chamando os amigos.</p>';
+    var lista = cv.lista || [];
+    var h = '<h3>Convida e ganha</h3><p class="small muted" style="margin:6px 0 4px">Teu amigo ganha <b>7 dias grátis</b> na hora. Quando ele entrar no app em <b>2 dias</b>, tu ganha <b>1 semana grátis</b>.</p>' +
       '<div class="codebox cv">' + esc(cv.codigo) + '</div>' +
-      '<div class="acts" style="margin-top:0"><button class="btn sm dark" data-act="convCopiar" data-c="' + esc(cv.codigo) + '">Copiar código</button><button class="btn sm" data-act="convZap">Convidar pelo WhatsApp</button></div>' +
-      '<div class="cvp"><div class="cvd"><i class="' + (r >= 1 ? 'on' : '') + '"></i><i class="' + (r >= 2 ? 'on' : '') + '"></i></div><div><b>' + r + ' de 2 amigos</b><span>pra tua próxima semana grátis</span></div><div class="cvw"><b>' + (cv.semanas || 0) + '</b><span>' + (cv.semanas === 1 ? 'semana ganha' : 'semanas ganhas') + '</span></div></div>';
+      '<div class="acts" style="margin-top:0"><button class="btn sm dark" data-act="convMsg">Copiar convite</button><button class="btn sm" data-act="convZap">Convidar pelo WhatsApp</button></div>' +
+      '<div class="cvp"><div><b>' + (cv.qualificados || 0) + (cv.qualificados === 1 ? ' amigo' : ' amigos') + '</b><span>já contaram pra ti</span></div><div class="cvw"><b>' + (cv.semanas || 0) + '</b><span>' + (cv.semanas === 1 ? 'semana ganha' : 'semanas ganhas') + '</span></div></div>';
     if (lista.length) {
       h += '<div class="cvl">' + lista.map(function (x) {
-        var st = x.ok ? '<em class="ok">Contou</em>' : x.seq === 1 ? '<em>1 de 2 dias seguidos</em>' : '<em class="no">Ainda não começou</em>';
+        var st = x.ok ? '<em class="ok">Contou</em>' : x.seq === 1 ? '<em>1 de 2 dias no app</em>' : '<em class="no">Ainda não entrou</em>';
         return '<div><span>' + esc(x.nome) + '</span>' + st + '</div>'; }).join('') + '</div>';
     }
-    return h + '<p class="small muted" style="margin:12px 0 0">Teu amigo conta o teu código pra gente no WhatsApp na hora de entrar. É assim que a gente liga ele ao teu convite.</p>';
+    return h;
   }
   ACTS.convCopiar = function (t) {
     var v = t.getAttribute('data-c');
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(function () { toast('Código copiado'); }, function () { toast(v); });
     else toast(v);
   };
-  ACTS.convZap = function () {
-    var cv = S.data.membro.convite; if (!cv) return;
-    var base = location.origin + location.pathname.replace(/app\/?$/, '');
-    var msg = 'Fala! Tô fazendo o Desafio MG, 90 dias pra evoluir em fé, mente, dinheiro e corpo, com acompanhamento. Dá uma olhada: ' + base + '?c=' + cv.codigo + '\n\nQuando falar com eles no WhatsApp, usa o meu código de convite: ' + cv.codigo;
-    window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+  function textoConvite() {
+    var cv = S.data.membro.convite, link = location.origin + location.pathname + '?c=' + cv.codigo;
+    return 'Fala! Te dei 7 dias grátis no Desafio MG: 90 dias pra evoluir, com acompanhamento.\n\nEntra aqui: ' + link + '\nTeu código de convite: ' + cv.codigo + '\n\nÉ só colocar teu nome e começar.';
+  }
+  ACTS.convMsg = function () {
+    var v = textoConvite();
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(function () { toast('Convite copiado'); }, function () { window.prompt('Copia o convite:', v); });
+    else window.prompt('Copia o convite:', v);
   };
+  ACTS.convZap = function () { window.open('https://wa.me/?text=' + encodeURIComponent(textoConvite()), '_blank'); };
   function convAtualizar() {
     if (!S.code || S.offline) return;
     rpc('entrar', { p_codigo: S.code }).then(function (r) {
       if (!r || !r.ok) return;
       var a = JSON.stringify(S.data.membro.convite) + S.data.membro.valido_ate;
-      S.data.membro.convite = r.membro.convite; S.data.membro.valido_ate = r.membro.valido_ate; ls('mg_cache', JSON.stringify(S.data));
+      S.data.membro.convite = r.membro.convite; S.data.membro.valido_ate = r.membro.valido_ate; S.data.membro.teste = r.membro.teste; ls('mg_cache', JSON.stringify(S.data));
       var el = document.getElementById('convcard'); if (el && a !== JSON.stringify(r.membro.convite) + r.membro.valido_ate) { el.innerHTML = convHtml(); if (location.hash.indexOf('perfil') > -1) route(); }
     }).catch(function () { });
   }
@@ -869,6 +911,10 @@
     ms.forEach(function (m) { var s = admStatusInfo(m, hj); if (s.txt === 'Ativo') ativos++; else if (s.cls === 'venc' && s.txt.indexOf('Vence') === 0) { ativos++; vence++; } else if (s.txt === 'Vencido') venc++; });
     var h = '<div class="wrap nonav adm">' + topo('<button class="chip" data-act="admSair" style="cursor:pointer">Sair</button>') + '<div class="stack"><h1 style="font-size:28px">Painel MG</h1>';
     h += '<div class="kpis"><div><b>' + ms.length + '</b><span>membros</span></div><div><b>' + ativos + '</b><span>ativos</span></div><div><b>' + vence + '</b><span>vencem em 7d</span></div><div><b>' + venc + '</b><span>vencidos</span></div></div>';
+    var conv = ms.filter(function (m) { return m.convidado_por; });
+    h += '<div class="card"><h3>Entraram por convite (' + conv.length + ')</h3>' + (conv.length ? '<div class="cvl">' + conv.map(function (m) {
+      return '<div><span><b>' + esc(m.nome) + '</b><br><small class="muted">por ' + esc(m.convidado_por) + (m.entrou ? ' · ' + fmt(m.entrou) : '') + ' · ' + (m.teste ? 'grátis' : 'assinante') + '</small></span>' + (m.seq_convite >= 2 ? '<em class="ok">Contou</em>' : '<em>' + (m.seq_convite || 0) + ' de 2 dias</em>') + '</div>';
+    }).join('') + '</div>' : '<p class="small muted" style="margin:6px 0 0">Ninguém ainda.</p>') + '</div>';
     h += '<div class="card"><h3>Novo membro</h3><label class="lb">Nome</label><input class="inp" id="n_nome" placeholder="Nome da pessoa">' +
       '<label class="lb">WhatsApp (com DDD, só números)</label><input class="inp" id="n_wa" inputmode="numeric" placeholder="51999999999">' +
       '<label class="lb">Pacote</label><select class="inp sel" id="n_pk"><option value="1">Pacote 1 · 1 área · R$ ' + C.PACOTES[1].preco + '</option><option value="2">Pacote 2 · até 3 áreas · R$ ' + C.PACOTES[2].preco + '</option></select>' +
@@ -887,11 +933,11 @@
     ms.forEach(function (m) {
       var s = admStatusInfo(m, hj), dia = m.inicio ? Math.min(90, diasEntre(m.inicio, hj) + 1) : 0;
       var ult = m.ultimo_checkin ? Math.floor((Date.now() - new Date(m.ultimo_checkin).getTime()) / 86400000) : null;
-      h += '<div class="card m"><div class="row"><div><h3>' + esc(m.nome) + '</h3><div class="small muted">Pacote ' + m.pacote + ' · ' + (m.areas && m.areas.length ? esc(nomeAreas(m.areas)) : 'ainda não escolheu área') + '</div></div><span class="badge ' + s.cls + '">' + s.txt + '</span></div>' +
+      h += '<div class="card m"><div class="row"><div><h3>' + esc(m.nome) + '</h3><div class="small muted">' + (m.teste ? 'Convidado grátis' : 'Pacote ' + m.pacote) + ' · ' + (m.areas && m.areas.length ? esc(nomeAreas(m.areas)) : 'ainda não escolheu área') + '</div></div><span class="badge ' + s.cls + '">' + s.txt + '</span></div>' +
         '<p class="small" style="margin:10px 0 0">Dia <b>' + dia + '</b>/90 · feitos <b>' + m.dias_feitos + '</b> · último registro: <b>' + (ult == null ? 'nunca' : ult === 0 ? 'hoje' : 'há ' + ult + 'd') + '</b><br>Acesso até <b>' + fmt(m.valido_ate) + '</b></p>' +
-        '<p class="small muted" style="margin:6px 0 0">Convite <b>' + esc(m.convite) + '</b>' + (m.convidado_por ? ' · indicado por <b>' + esc(m.convidado_por) + '</b> (' + (m.seq_convite >= 2 ? 'já fez 2 dias seguidos' : m.seq_convite + ' de 2 dias seguidos') + ')' : '') + (m.convidados ? ' · convidou <b>' + m.convidados + '</b>, completaram <b>' + m.qualificados + '</b>, semanas ganhas <b>' + m.semanas_ganhas + '</b>' : '') + '</p>' +
+        '<p class="small muted" style="margin:6px 0 0">Convite <b>' + esc(m.convite) + '</b>' + (m.convidado_por ? ' · indicado por <b>' + esc(m.convidado_por) + '</b> (' + (m.seq_convite >= 2 ? 'já entrou 2 dias' : m.seq_convite + ' de 2 dias no app') + ')' : '') + (m.convidados ? ' · convidou <b>' + m.convidados + '</b>, completaram <b>' + m.qualificados + '</b>, semanas ganhas <b>' + m.semanas_ganhas + '</b>' : '') + '</p>' +
         (S.cvAberto === m.id ? '<div class="cvadm"><input class="inp" id="cv_' + m.id + '" autocapitalize="characters" autocomplete="off" placeholder="Convite de quem indicou (vazio = tirar)" value=""><button class="btn sm" data-act="admCvSalvar" data-id="' + m.id + '">Salvar</button><button class="btn sm ghost" data-act="admCvFechar">Fechar</button></div>' : '') +
-        '<div class="acts"><button class="btn sm dark" data-act="admRenovar" data-id="' + m.id + '">+30 dias</button>' +
+        '<div class="acts"><button class="btn sm dark" data-act="admRenovar" data-id="' + m.id + '">' + (m.teste ? 'Assinou (+30 dias)' : '+30 dias') + '</button>' +
         (S.cvAberto === m.id ? '' : '<button class="btn sm dark" data-act="admCvAbrir" data-id="' + m.id + '">Indicado por…</button>') +
         (m.status === 'ativo' ? '<button class="btn sm dark" data-act="admStatus" data-id="' + m.id + '" data-s="pausado">Pausar</button>' : '<button class="btn sm dark" data-act="admStatus" data-id="' + m.id + '" data-s="ativo">Reativar</button>') +
         '<button class="btn sm dark" data-act="admPacote" data-id="' + m.id + '" data-p="' + (m.pacote === 1 ? 2 : 1) + '">Pacote ' + (m.pacote === 1 ? 2 : 1) + '</button>' +
@@ -943,6 +989,7 @@
   /* ---------- início ---------- */
   function boot() {
     S.code = ls('mg_code'); loadPend();
+    if (S.code && conviteDaUrl()) limparUrl();
     if (/^#\/admin/.test(location.hash)) return telaAdmin();
     if (S.code) { telaCarregando(); carregar().then(function () { if (!location.hash) location.hash = '#/hoje'; route(); }); }
     else route();
