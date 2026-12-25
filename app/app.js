@@ -307,6 +307,9 @@
         '<input class="inp" id="nota" maxlength="140" placeholder="Uma linha sobre o teu dia (opcional)" value="' + esc(ci.nota || '') + '" data-d="' + d + '" style="margin-top:8px"></div>';
     }
     if (eHoje && mc.tipo !== 'retomada') h += '<div class="card comp"><div class="who">' + (mc.tipo === 'ok' ? 'Dia registrado' : 'Frase do dia') + '</div><p>' + esc(String(mc.t).replace(/^Dia \d+\.\s*/, '')) + '</p></div>';
+    if (eHoje && tipo !== 'revisao' && pushSuportado() && Notification.permission === 'default' && !ls('mg_push') && !ls('mg_push_x')) {
+      h += '<div class="card pushi"><div><b>Quer um lembrete no fim do dia?</b><p class="small muted" style="margin:4px 0 0">A gente te avisa pra contar como foi o teu dia.</p></div><button class="btn sm" data-act="pushOn">Ativar</button></div><p class="small" style="text-align:center;margin:0"><a href="#/hoje" class="muted" data-act="pushX">Agora não</a></p>';
+    }
     h += '</div></div>' + nav('hoje');
     render(h);
     var nota = $('#nota'); if (nota) nota.addEventListener('blur', function () { var dd = +nota.getAttribute('data-d'); var c = getCi(dd), v = nota.value.slice(0, 140); if ((c ? c.nota || '' : '') !== v) { setCi(dd, { nota: v }); agendar(dd); } });
@@ -370,6 +373,67 @@
   ACTS.introFim = function () { var o = $('#intro'); if (o) o.remove(); location.hash = '#/hoje'; route(); window.scrollTo(0, 0); };
 
 
+  /* ---------- lembrete do fim do dia (notificação) ---------- */
+  function fmtHora(min) { var h = Math.floor(min / 60), m = min % 60; return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m; }
+  function horasOpts(sel) { var o = ''; for (var m = 1080; m <= 1380; m += 30) o += '<option value="' + m + '"' + (m === sel ? ' selected' : '') + '>' + fmtHora(m) + '</option>'; return o; }
+  function pushSuportado() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+  function b64u(s) { var p = '='.repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')), o = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) o[i] = r.charCodeAt(i); return o; }
+  function pushReg() { return navigator.serviceWorker.getRegistration().then(function (r) { return r || navigator.serviceWorker.register('sw.js'); }).then(function () { return navigator.serviceWorker.ready; }); }
+  function pushPintar() {
+    var box = $('#pushbody'); if (!box) return;
+    if (!pushSuportado()) { box.innerHTML = '<p class="small muted">Este navegador não deixa receber lembretes. No iPhone: abre o site no Safari, toca em Compartilhar, depois em <b>Adicionar à Tela de Início</b> e abre o app pelo ícone.</p>'; return; }
+    if (Notification.permission === 'denied') { box.innerHTML = '<p class="small muted">As notificações estão bloqueadas neste aparelho. Libera nas configurações do navegador (ou do app) e volta aqui.</p>'; return; }
+    box.innerHTML = '<p class="small muted">Carregando…</p>';
+    pushReg().then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (sub) {
+      if (!sub) return { sub: null };
+      return rpc('status_push', { p_codigo: S.code, p_endpoint: sub.endpoint }).then(function (r) { return { sub: sub, st: r }; });
+    }).then(function (x) {
+      if (!$('#pushbody')) return;
+      if (x.sub && x.st && x.st.ativo) {
+        $('#pushbody').innerHTML = '<p style="margin:0 0 10px">Ligado: todo dia às <b>' + fmtHora(x.st.hora) + '</b>.</p><label class="lb">Mudar o horário</label><select class="inp" data-chg="pushHora">' + horasOpts(x.st.hora) + '</select>' +
+          '<button class="btn ghost block" style="margin-top:12px" data-act="pushOff">Desligar lembrete</button>';
+      } else {
+        $('#pushbody').innerHTML = '<label class="lb">Que horas te avisar?</label><select class="inp" id="pushh">' + horasOpts(1260) + '</select>' +
+          '<button class="btn block" style="margin-top:12px" data-act="pushOn">Ativar notificações</button>';
+      }
+    }).catch(function () { if ($('#pushbody')) $('#pushbody').innerHTML = '<p class="small muted">Não deu pra carregar agora. Tenta de novo daqui a pouco.</p>'; });
+  }
+  ACTS.pushOn = function (t) {
+    var sel = $('#pushh'), hora = sel ? +sel.value : 1260, rot = t.textContent;
+    t.disabled = true; t.textContent = 'Ativando…';
+    Notification.requestPermission().then(function (p) {
+      if (p !== 'granted') throw 'perm';
+      return pushReg();
+    }).then(function (reg) {
+      return reg.pushManager.getSubscription().then(function (s) { return s || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(C.VAPID) }); }).then(function (sub) {
+        return rpc('salvar_push', { p_codigo: S.code, p_sub: sub.toJSON(), p_hora: hora }).then(function (r) {
+          if (!r.ok) throw 'srv';
+          ls('mg_push', '1');
+          try { reg.showNotification('Desafio MG', { body: 'Lembrete ligado. Todo dia às ' + fmtHora(hora) + ' eu te lembro de contar como foi o teu dia.', icon: 'icon-192.png', badge: 'icon-192.png', tag: 'ligado' }).catch(function () { }); } catch (e) { }
+        });
+      });
+    }).then(function () { toast('Lembrete ligado'); route(); }).catch(function (e) {
+      t.disabled = false; t.textContent = rot;
+      toast(e === 'perm' ? 'Sem permissão. Libera as notificações pra ativar.' : 'Não deu pra ativar. Tenta de novo.');
+    });
+  };
+  ACTS.pushHora = function (el) {
+    var hora = +el.value;
+    pushReg().then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (sub) {
+      if (!sub) throw 'sem';
+      return rpc('salvar_push', { p_codigo: S.code, p_sub: sub.toJSON(), p_hora: hora });
+    }).then(function (r) { if (!r.ok) throw 'srv'; toast('Horário salvo: ' + fmtHora(hora)); route(); }).catch(function () { toast('Não deu pra salvar o horário.'); });
+  };
+  ACTS.pushOff = function (t) {
+    t.disabled = true;
+    pushReg().then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (sub) {
+      if (!sub) return;
+      return rpc('desligar_push', { p_codigo: S.code, p_endpoint: sub.endpoint }).then(function () { return sub.unsubscribe(); });
+    }).then(function () { ls('mg_push', null); toast('Lembrete desligado'); route(); }).catch(function () { t.disabled = false; toast('Não deu pra desligar agora.'); });
+  };
+  ACTS.pushX = function () { ls('mg_push_x', '1'); route(); };
+  document.addEventListener('change', function (e) { var t = e.target; if (t.getAttribute && t.getAttribute('data-chg') === 'pushHora') ACTS.pushHora(t); });
+
   /* ---------- jornada ---------- */
   function telaJornada() {
     var hj = diaAtual(), areas = S.data.membro.areas, h = '<div class="wrap">' + topo();
@@ -412,6 +476,7 @@
       '<div class="acts"><a class="btn sm dark" href="#/areas" data-act="trocarAreas">Trocar áreas</a></div></div>';
     h += '<div class="card"><h3>Teu nome</h3><p class="small muted" style="margin:6px 0 10px">É assim que o app te chama.</p><input class="inp" id="nmp" maxlength="30" value="' + esc(m.apelido || '') + '"><button class="btn sm" style="margin-top:10px" data-act="nomePerfil">Salvar</button></div>';
     h += '<div class="card"><h3>Teu gatilho</h3><p class="small muted" style="margin:6px 0 10px">Quando eu… eu faço minha missão.</p><input class="inp" id="gat" maxlength="120" value="' + esc(m.gatilho || '') + '" placeholder="Quando eu acordar, eu faço minha missão"><button class="btn sm" style="margin-top:10px" data-act="gatilho">Salvar</button></div>';
+    h += '<div class="card"><h3>Lembrete do fim do dia</h3><p class="small muted" style="margin:6px 0 12px">Todo dia, no horário que tu escolher, o app te avisa pra contar como foi o teu dia. Se tu já respondeu, não manda.</p><div id="pushbody"></div></div>';
     h += '<div class="card"><h3>Acompanhamento pessoal</h3><p class="muted" style="margin:6px 0 12px">Tua assinatura inclui o nosso acompanhamento. Conta como tá indo, tira dúvida ou pede ajuste.</p>' +
       '<a class="btn block" href="' + waLink('Fala MG! Aqui é ' + m.nome + ', do Desafio MG. ') + '">Falar com a gente</a>' +
       (m.pacote === 1 ? '<a class="btn ghost block" style="margin-top:10px" href="' + waLink('Fala MG! Aqui é ' + m.nome + '. Quero passar pro Pacote 2 (até 3 áreas).') + '">Quero mais áreas</a>' : '') + '</div>';
@@ -420,6 +485,7 @@
     h += '<button class="btn ghost block" data-act="sair">Sair deste aparelho</button>';
     h += '<p class="small muted">O Desafio MG é um programa de hábitos e desenvolvimento pessoal. Não substitui acompanhamento médico, psicológico, nutricional ou financeiro profissional. Na área Corpo, consulta um profissional de saúde antes de mudar treino ou alimentação, principalmente se tiver dor ou alguma condição.</p></div></div>' + nav('perfil');
     render(h);
+    pushPintar();
   }
   ACTS.trocarAreas = function () { S.tmp.sel = null; };
   ACTS.instalar = function () { if (S.instalar) { S.instalar.prompt(); S.instalar = null; } };

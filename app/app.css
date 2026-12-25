@@ -190,3 +190,7 @@ hr.s{border:0;border-top:1px solid var(--line);margin:18px 0}
 .falta{flex:none;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--red2);border:1px solid rgba(255,67,49,.6);border-radius:99px;padding:4px 10px}
 .resp{flex:none;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ok)}
 .card.fecha{border:1px dashed rgba(255,67,49,.6);background:rgba(224,48,32,.06)}
+
+.pushi{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.pushi p{max-width:230px}
+select.inp{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,#9a9ba3 50%),linear-gradient(135deg,#9a9ba3 50%,transparent 50%);background-position:calc(100% - 22px) 52%,calc(100% - 16px) 52%;background-size:6px 6px;background-repeat:no-repeat;padding-right:40px}
