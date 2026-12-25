@@ -76,7 +76,7 @@ var LISTAS = {
     ['Teus 3 motivos', 'Escreve numa nota do celular 3 razões pra continuar, pra ler quando bater cansaço.'],
     ['Olha o começo', 'Lê o que tu escreveu no dia 1 e compara com hoje. O que já mudou?'],
     ['Plano pra recaída', 'Escreve: "Se eu falhar um dia, volto no dia seguinte com a versão mínima."'],
-    ['Dia difícil, missão mínima', 'Mesmo cansado, faz a versão mínima. O objetivo é não zerar.'],
+    ['Dia difícil, missão mínima', 'Mesmo sem energia, faz a versão mínima. O objetivo é não zerar.'],
     ['Fala com alguém', 'Conta pra uma pessoa de confiança como tu tá indo, inclusive o que tá difícil.'],
     ['Descansa sem culpa', 'Faz um descanso planejado de 30 minutos, sem tela, e volta mais inteiro.'],
 
@@ -260,7 +260,7 @@ var LISTAS = {
     ['Lembra por quê', 'Escreve por que tu quer cuidar do corpo. Lê quando o cansaço apertar.'],
     ['Compara o começo', 'Compara como tu te sentia no dia 1 com hoje: energia, humor e sono.'],
     ['Plano pra recaída', 'Escreve: "Se eu pular um treino, no dia seguinte faço a versão mínima."'],
-    ['Treino leve', 'Se estiver cansado, faz 10 minutos leves. Não zerar é a regra.'],
+    ['Treino leve', 'Se estiver sem energia, faz 10 minutos leves. Não zerar é a regra.'],
     ['Descanso ativo', 'Caminha leve ou alonga. Descansar bem também faz parte.'],
     ['Sono de recuperação', 'Dorme 30 minutos mais cedo hoje.'],
 

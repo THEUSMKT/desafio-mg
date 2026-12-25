@@ -194,3 +194,8 @@ hr.s{border:0;border-top:1px solid var(--line);margin:18px 0}
 .pushi{display:flex;align-items:center;justify-content:space-between;gap:14px}
 .pushi p{max-width:230px}
 select.inp{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,#9a9ba3 50%),linear-gradient(135deg,#9a9ba3 50%,transparent 50%);background-position:calc(100% - 22px) 52%,calc(100% - 16px) 52%;background-size:6px 6px;background-repeat:no-repeat;padding-right:40px}
+
+.gens{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
+.gen{min-height:50px;border-radius:12px;border:1px solid var(--line);background:#0f0f11;color:var(--silver);font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.gen.on{background:var(--red);border-color:var(--red2);color:#fff}
+.card .gens{margin-top:10px}

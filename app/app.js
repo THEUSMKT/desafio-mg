@@ -74,6 +74,8 @@
   function revisaoDe(sem) { var a = S.data.revisoes; for (var i = 0; i < a.length; i++) if (a[i].semana === sem) return a[i]; return null; }
   function faseDoDia(d) { return SEMANAS[semanaDoDia(d) - 1].fase; }
   function nomeAreas(ids) { return ids.map(function (a) { return AREAS[a].curto; }).join(' · '); }
+  function bemVindo() { return S.data.membro.genero === 'a' ? 'Bem-vinda' : 'Bem-vindo'; }
+  function genBotoes(sel) { return '<div class="gens"><button type="button" class="gen' + (sel === 'o' ? ' on' : '') + '" data-act="gen" data-g="o">Bem-vindo</button><button type="button" class="gen' + (sel === 'a' ? ' on' : '') + '" data-act="gen" data-g="a">Bem-vinda</button></div>'; }
   function primeiroNome() { var m = S.data.membro, a = String(m.apelido || '').trim(); return a || String(m.nome || '').split(' ')[0]; }
 
   function msgCompanheiro(d) { var r = msgCompanheiroBase(d); r.t = String(r.t).replace(/\{nome\}/g, primeiroNome()); return r; }
@@ -142,7 +144,7 @@
     if (!S.code) return telaLogin();
     if (!S.data) return S.erro ? telaBloqueio(S.erro) : telaCarregando();
     var m = S.data.membro;
-    if (!m.apelido) return telaNome();
+    if (!m.apelido || !m.genero) return telaNome();
     if (!m.areas || !m.areas.length || p[0] === 'areas') return telaAreas();
     if (p[0] === 'jornada') return telaJornada();
     if (p[0] === 'perfil') return telaPerfil();
@@ -203,26 +205,36 @@
 
   /* ---------- nome da pessoa (antes de entrar no acompanhamento) ---------- */
   function telaNome() {
-    var sug = String(S.data.membro.nome || '').split(' ')[0];
-    render('<div class="center"><img class="logo" src="../assets/logo.png" alt="MG"><h1 style="font-size:28px">Como tu quer ser chamado?</h1><p class="sub">É assim que o app vai te receber todo dia.</p>' +
-      '<input class="inp" id="nm" maxlength="30" autocomplete="given-name" value="' + esc(sug) + '" placeholder="Teu nome"><div class="err" id="err" style="text-align:center"></div>' +
+    var m = S.data.membro, sug = String(m.apelido || m.nome || '').split(' ')[0];
+    S.tmp = S.tmp || {}; S.tmp.gen = m.genero || null;
+    render('<div class="center"><img class="logo" src="../assets/logo.png" alt="MG"><h1 style="font-size:28px">Qual é o teu nome?</h1><p class="sub">É assim que o app vai te chamar todo dia.</p>' +
+      '<input class="inp" id="nm" maxlength="30" autocomplete="given-name" value="' + esc(sug) + '" placeholder="Teu nome">' +
+      '<p class="sub" style="margin:18px 0 8px">Como tu prefere ser recebido?</p>' + genBotoes(S.tmp.gen) +
+      '<div class="err" id="err" style="text-align:center"></div>' +
       '<button class="btn block" data-act="nomeOk">Continuar</button></div>', 'nonav');
   }
-  function salvarNome(v, t, rotulo, fim) {
+  ACTS.gen = function (t) {
+    S.tmp = S.tmp || {}; S.tmp.gen = t.getAttribute('data-g');
+    var bs = document.querySelectorAll('.gens .gen'); for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', bs[i] === t);
+    var e = $('#err'); if (e) e.textContent = '';
+  };
+  function salvarNome(v, g, t, rotulo, fim) {
     t.disabled = true; t.textContent = 'Salvando…';
-    rpc('salvar_nome', { p_codigo: S.code, p_nome: v }).then(function (r) {
+    rpc('salvar_nome', { p_codigo: S.code, p_nome: v, p_genero: g }).then(function (r) {
       t.disabled = false; t.textContent = rotulo;
       if (!r.ok) { fim(false); return; }
-      S.data.membro.apelido = r.apelido; ls('mg_cache', JSON.stringify(S.data)); fim(true);
+      S.data.membro.apelido = r.apelido; S.data.membro.genero = r.genero || g; ls('mg_cache', JSON.stringify(S.data)); fim(true);
     }).catch(function () { t.disabled = false; t.textContent = rotulo; fim(false, 'Sem conexão. Tenta de novo.'); });
   }
   ACTS.nomeOk = function (t) {
     var v = ($('#nm').value || '').trim(); if (!v) { $('#err').textContent = 'Escreve teu nome.'; return; }
-    salvarNome(v, t, 'Continuar', function (ok, msg) { if (ok) route(); else $('#err').textContent = msg || 'Não deu pra salvar. Tenta de novo.'; });
+    var g = S.tmp && S.tmp.gen; if (!g) { $('#err').textContent = 'Escolhe como tu prefere ser recebido.'; return; }
+    salvarNome(v, g, t, 'Continuar', function (ok, msg) { if (ok) route(); else $('#err').textContent = msg || 'Não deu pra salvar. Tenta de novo.'; });
   };
   ACTS.nomePerfil = function (t) {
     var v = ($('#nmp').value || '').trim(); if (!v) { toast('Escreve teu nome.'); return; }
-    salvarNome(v, t, 'Salvar', function (ok, msg) { if (ok) { toast('Nome salvo'); route(); } else toast(msg || 'Não deu pra salvar.'); });
+    var g = (S.tmp && S.tmp.gen) || S.data.membro.genero || 'o';
+    salvarNome(v, g, t, 'Salvar', function (ok, msg) { if (ok) { toast('Nome salvo'); route(); } else toast(msg || 'Não deu pra salvar.'); });
   };
 
   /* ---------- escolha de áreas ---------- */
@@ -274,7 +286,7 @@
     h += '<div class="wrap">' + topo(S.offline ? '<span class="chip">Sem conexão</span>' : '');
     h += '<div class="stack">';
     var mc = eHoje ? msgCompanheiro(d) : null, nenhum = !feitoDia(d), dica = eHoje && nenhum && tipo !== 'revisao';
-    h += '<div class="dia-hd">' + (eHoje ? '<div class="oi">Bem-vindo(a), <b>' + esc(primeiroNome()) + '</b></div>' : '') + '<div class="kick">Semana ' + sem + ' · ' + esc(S0.tema) + '</div><h1>Dia ' + d + ' <span class="muted" style="font-size:20px">de 90</span></h1>' +
+    h += '<div class="dia-hd">' + (eHoje ? '<div class="oi">' + bemVindo() + ', <b>' + esc(primeiroNome()) + '</b></div>' : '') + '<div class="kick">Semana ' + sem + ' · ' + esc(S0.tema) + '</div><h1>Dia ' + d + ' <span class="muted" style="font-size:20px">de 90</span></h1>' +
       '<div class="bar"><i style="width:' + Math.round(d / 90 * 100) + '%"></i></div>' +
       '<div class="stats"><span class="chip">Sequência: <b>' + seq + '</b></span><span class="chip">Dias feitos: <b>' + tot + '</b></span></div></div>';
     if (!eHoje) h += '<div class="card" style="border-color:#4a4a52">Tu tá revendo o <b>dia ' + d + '</b>. Pode ajustar o que marcou. <a href="#/hoje">Voltar pra hoje</a></div>';
@@ -468,13 +480,14 @@
 
   /* ---------- perfil ---------- */
   function telaPerfil() {
+    S.tmp = S.tmp || {}; S.tmp.gen = S.data.membro.genero || null;
     var m = S.data.membro, pk = C.PACOTES[m.pacote] || C.PACOTES[1], rest = m.valido_ate ? diasEntre(hoje(), m.valido_ate) : null;
     var h = '<div class="wrap">' + topo() + '<div class="stack"><h1 style="font-size:30px">Perfil</h1>';
     h += '<div class="card"><h3>' + esc(m.nome) + '</h3><p class="muted" style="margin:4px 0 12px">' + esc(pk.nome) + ' · ' + (pk.areas === 1 ? '1 área' : 'até ' + pk.areas + ' áreas') + '</p>' +
       '<p style="margin:0">Áreas: <b>' + esc(nomeAreas(m.areas)) + '</b></p>' +
       (m.valido_ate ? '<p style="margin:6px 0 0">Acesso até <b>' + fmt(m.valido_ate) + '</b>' + (rest != null ? ' <span class="muted">(' + (rest >= 0 ? rest + ' dias' : 'vencido') + ')</span>' : '') + '</p>' : '') +
       '<div class="acts"><a class="btn sm dark" href="#/areas" data-act="trocarAreas">Trocar áreas</a></div></div>';
-    h += '<div class="card"><h3>Teu nome</h3><p class="small muted" style="margin:6px 0 10px">É assim que o app te chama.</p><input class="inp" id="nmp" maxlength="30" value="' + esc(m.apelido || '') + '"><button class="btn sm" style="margin-top:10px" data-act="nomePerfil">Salvar</button></div>';
+    h += '<div class="card"><h3>Teu nome</h3><p class="small muted" style="margin:6px 0 10px">É assim que o app te chama e te recebe.</p><input class="inp" id="nmp" maxlength="30" value="' + esc(m.apelido || '') + '">' + genBotoes(m.genero) + '<button class="btn sm" style="margin-top:10px" data-act="nomePerfil">Salvar</button></div>';
     h += '<div class="card"><h3>Teu gatilho</h3><p class="small muted" style="margin:6px 0 10px">Quando eu… eu faço minha missão.</p><input class="inp" id="gat" maxlength="120" value="' + esc(m.gatilho || '') + '" placeholder="Quando eu acordar, eu faço minha missão"><button class="btn sm" style="margin-top:10px" data-act="gatilho">Salvar</button></div>';
     h += '<div class="card"><h3>Lembrete do fim do dia</h3><p class="small muted" style="margin:6px 0 12px">Todo dia, no horário que tu escolher, o app te avisa pra contar como foi o teu dia. Se tu já respondeu, não manda.</p><div id="pushbody"></div></div>';
     h += '<div class="card"><h3>Acompanhamento pessoal</h3><p class="muted" style="margin:6px 0 12px">Tua assinatura inclui o nosso acompanhamento. Conta como tá indo, tira dúvida ou pede ajuste.</p>' +
