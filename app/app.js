@@ -785,11 +785,47 @@
       '<a class="btn block" href="' + waLink('Fala MG! Aqui é ' + m.nome + ', do Desafio MG. ') + '">Falar com a gente</a>' +
       (m.pacote === 1 ? '<a class="btn ghost block" style="margin-top:10px" href="' + waLink('Fala MG! Aqui é ' + m.nome + '. Quero passar pro Pacote 2 (até 3 áreas).') + '">Quero mais áreas</a>' : '') + '</div>';
     h += '<div class="card"><h3>Instalar no celular</h3>' + (S.instalar ? '<button class="btn sm" style="margin-top:10px" data-act="instalar">Instalar app</button>' : '<p class="small muted" style="margin:6px 0 0">iPhone: toca em Compartilhar e depois em <b>Adicionar à Tela de Início</b>.<br>Android: menu do navegador e <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</p>') + '</div>';
+    h += '<div class="card conv" id="convcard">' + convHtml() + '</div>';
     h += '<button class="btn ghost block" data-act="intro">Rever a introdução</button>';
     h += '<button class="btn ghost block" data-act="sair">Sair deste aparelho</button>';
     h += '<p class="small muted">O Desafio MG é um programa de hábitos e desenvolvimento pessoal. Não substitui acompanhamento médico, psicológico, nutricional ou financeiro profissional. Na área Corpo, consulta um profissional de saúde antes de mudar treino ou alimentação, principalmente se tiver dor ou alguma condição.</p></div></div>' + nav('perfil');
     render(h);
     pushPintar();
+    convAtualizar();
+  }
+  function convHtml() {
+    var cv = S.data.membro.convite; if (!cv) return '';
+    var q = cv.qualificados || 0, r = q % 2, lista = cv.lista || [];
+    var h = '<h3>Convida e ganha</h3><p class="small muted" style="margin:6px 0 4px">A cada <b>2 amigos</b> que entrarem com o teu código de convite e fizerem pelo menos <b>2 dias seguidos</b> no acompanhamento, tu ganha <b>1 semana grátis</b> a mais.</p>' +
+      '<div class="codebox cv">' + esc(cv.codigo) + '</div>' +
+      '<div class="acts" style="margin-top:0"><button class="btn sm dark" data-act="convCopiar" data-c="' + esc(cv.codigo) + '">Copiar código</button><button class="btn sm" data-act="convZap">Convidar pelo WhatsApp</button></div>' +
+      '<div class="cvp"><div class="cvd"><i class="' + (r >= 1 ? 'on' : '') + '"></i><i class="' + (r >= 2 ? 'on' : '') + '"></i></div><div><b>' + r + ' de 2 amigos</b><span>pra tua próxima semana grátis</span></div><div class="cvw"><b>' + (cv.semanas || 0) + '</b><span>' + (cv.semanas === 1 ? 'semana ganha' : 'semanas ganhas') + '</span></div></div>';
+    if (lista.length) {
+      h += '<div class="cvl">' + lista.map(function (x) {
+        var st = x.ok ? '<em class="ok">Contou</em>' : x.seq === 1 ? '<em>1 de 2 dias seguidos</em>' : '<em class="no">Ainda não começou</em>';
+        return '<div><span>' + esc(x.nome) + '</span>' + st + '</div>'; }).join('') + '</div>';
+    }
+    return h + '<p class="small muted" style="margin:12px 0 0">Teu amigo conta o teu código pra gente no WhatsApp na hora de entrar. É assim que a gente liga ele ao teu convite.</p>';
+  }
+  ACTS.convCopiar = function (t) {
+    var v = t.getAttribute('data-c');
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(function () { toast('Código copiado'); }, function () { toast(v); });
+    else toast(v);
+  };
+  ACTS.convZap = function () {
+    var cv = S.data.membro.convite; if (!cv) return;
+    var base = location.origin + location.pathname.replace(/app\/?$/, '');
+    var msg = 'Fala! Tô fazendo o Desafio MG, 90 dias pra evoluir em fé, mente, dinheiro e corpo, com acompanhamento. Dá uma olhada: ' + base + '?c=' + cv.codigo + '\n\nQuando falar com eles no WhatsApp, usa o meu código de convite: ' + cv.codigo;
+    window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+  };
+  function convAtualizar() {
+    if (!S.code || S.offline) return;
+    rpc('entrar', { p_codigo: S.code }).then(function (r) {
+      if (!r || !r.ok) return;
+      var a = JSON.stringify(S.data.membro.convite) + S.data.membro.valido_ate;
+      S.data.membro.convite = r.membro.convite; S.data.membro.valido_ate = r.membro.valido_ate; ls('mg_cache', JSON.stringify(S.data));
+      var el = document.getElementById('convcard'); if (el && a !== JSON.stringify(r.membro.convite) + r.membro.valido_ate) { el.innerHTML = convHtml(); if (location.hash.indexOf('perfil') > -1) route(); }
+    }).catch(function () { });
   }
   ACTS.trocarAreas = function () { S.tmp.sel = null; };
   ACTS.instalar = function () { if (S.instalar) { S.instalar.prompt(); S.instalar = null; } };
@@ -837,11 +873,12 @@
       '<label class="lb">WhatsApp (com DDD, só números)</label><input class="inp" id="n_wa" inputmode="numeric" placeholder="51999999999">' +
       '<label class="lb">Pacote</label><select class="inp sel" id="n_pk"><option value="1">Pacote 1 · 1 área · R$ ' + C.PACOTES[1].preco + '</option><option value="2">Pacote 2 · até 3 áreas · R$ ' + C.PACOTES[2].preco + '</option></select>' +
       '<label class="lb">Dias de acesso</label><input class="inp" id="n_dias" inputmode="numeric" value="30">' +
+      '<label class="lb">Código de convite de quem indicou (opcional)</label><input class="inp" id="n_conv" autocapitalize="characters" autocomplete="off" placeholder="MG-XXXXXX">' +
       '<button class="btn block" style="margin-top:14px" data-act="admCriar">Criar acesso</button></div>';
     if (S.admNovo) {
       var N = S.admNovo, link = location.origin + location.pathname.replace(/#.*$/, '');
       var msg = 'Fala, ' + N.nome.split(' ')[0] + '! Teu acesso ao Desafio MG tá liberado.\n\nEntra aqui: ' + link + '\nTeu código: ' + N.codigo + '\n\nÉ pessoal, não compartilha. No celular, adiciona o site na tela inicial que ele vira um app. Bora começar!';
-      h += '<div class="card" style="border-color:var(--red2)"><h3>Acesso criado' + (N.reset ? ' (novo código)' : '') + '</h3><p class="muted small" style="margin:4px 0 0">Esse código só aparece agora. Manda pra pessoa.</p><div class="codebox">' + esc(N.codigo) + '</div>' +
+      h += '<div class="card" style="border-color:var(--red2)"><h3>Acesso criado' + (N.reset ? ' (novo código)' : '') + '</h3>' + (N.ind ? '<p class="small" style="margin:4px 0 0;color:var(--ok)">Indicado por ' + esc(N.ind) + '. Conta pro bônus de quem indicou.</p>' : '') + '<p class="muted small" style="margin:4px 0 0">Esse código só aparece agora. Manda pra pessoa.</p><div class="codebox">' + esc(N.codigo) + '</div>' +
         '<textarea class="inp" id="msgwa" style="min-height:130px">' + esc(msg) + '</textarea><div class="acts"><button class="btn sm dark" data-act="admCopiar">Copiar mensagem</button>' +
         (N.wa ? '<a class="btn sm" href="https://wa.me/55' + esc(N.wa.replace(/\D/g, '').replace(/^55/, '')) + '?text=' + encodeURIComponent(msg) + '">Abrir no WhatsApp</a>' : '') + '<button class="btn sm ghost" data-act="admFecharNovo">Fechar</button></div></div>';
     }
@@ -852,7 +889,10 @@
       var ult = m.ultimo_checkin ? Math.floor((Date.now() - new Date(m.ultimo_checkin).getTime()) / 86400000) : null;
       h += '<div class="card m"><div class="row"><div><h3>' + esc(m.nome) + '</h3><div class="small muted">Pacote ' + m.pacote + ' · ' + (m.areas && m.areas.length ? esc(nomeAreas(m.areas)) : 'ainda não escolheu área') + '</div></div><span class="badge ' + s.cls + '">' + s.txt + '</span></div>' +
         '<p class="small" style="margin:10px 0 0">Dia <b>' + dia + '</b>/90 · feitos <b>' + m.dias_feitos + '</b> · último registro: <b>' + (ult == null ? 'nunca' : ult === 0 ? 'hoje' : 'há ' + ult + 'd') + '</b><br>Acesso até <b>' + fmt(m.valido_ate) + '</b></p>' +
+        '<p class="small muted" style="margin:6px 0 0">Convite <b>' + esc(m.convite) + '</b>' + (m.convidado_por ? ' · indicado por <b>' + esc(m.convidado_por) + '</b> (' + (m.seq_convite >= 2 ? 'já fez 2 dias seguidos' : m.seq_convite + ' de 2 dias seguidos') + ')' : '') + (m.convidados ? ' · convidou <b>' + m.convidados + '</b>, completaram <b>' + m.qualificados + '</b>, semanas ganhas <b>' + m.semanas_ganhas + '</b>' : '') + '</p>' +
+        (S.cvAberto === m.id ? '<div class="cvadm"><input class="inp" id="cv_' + m.id + '" autocapitalize="characters" autocomplete="off" placeholder="Convite de quem indicou (vazio = tirar)" value=""><button class="btn sm" data-act="admCvSalvar" data-id="' + m.id + '">Salvar</button><button class="btn sm ghost" data-act="admCvFechar">Fechar</button></div>' : '') +
         '<div class="acts"><button class="btn sm dark" data-act="admRenovar" data-id="' + m.id + '">+30 dias</button>' +
+        (S.cvAberto === m.id ? '' : '<button class="btn sm dark" data-act="admCvAbrir" data-id="' + m.id + '">Indicado por…</button>') +
         (m.status === 'ativo' ? '<button class="btn sm dark" data-act="admStatus" data-id="' + m.id + '" data-s="pausado">Pausar</button>' : '<button class="btn sm dark" data-act="admStatus" data-id="' + m.id + '" data-s="ativo">Reativar</button>') +
         '<button class="btn sm dark" data-act="admPacote" data-id="' + m.id + '" data-p="' + (m.pacote === 1 ? 2 : 1) + '">Pacote ' + (m.pacote === 1 ? 2 : 1) + '</button>' +
         '<button class="btn sm dark" data-act="admCodigo" data-id="' + m.id + '" data-n="' + esc(m.nome) + '" data-w="' + esc(m.whatsapp || '') + '">Novo código</button>' +
@@ -867,12 +907,21 @@
     var nome = ($('#n_nome').value || '').trim(); if (!nome) { toast('Coloca o nome.'); return; }
     var wa = ($('#n_wa').value || '').replace(/\D/g, ''), dias = parseInt($('#n_dias').value, 10) || 30, pk = +$('#n_pk').value;
     t.disabled = true; t.textContent = 'Criando…';
-    rpc('admin_criar', { p_chave: S.adm, p_nome: nome, p_whatsapp: wa, p_dias: dias, p_pacote: pk }).then(function (r) {
-      if (!r.ok) { t.disabled = false; t.textContent = 'Criar acesso'; return admErr(r); }
-      S.admNovo = { codigo: r.codigo, nome: nome, wa: wa }; admCarregar();
+    rpc('admin_criar', { p_chave: S.adm, p_nome: nome, p_whatsapp: wa, p_dias: dias, p_pacote: pk, p_convite: ($('#n_conv').value || '').trim() || null }).then(function (r) {
+      if (!r.ok) { t.disabled = false; t.textContent = 'Criar acesso'; if (r.erro === 'convite_invalido') { toast('Esse código de convite não existe. Confere.'); return; } return admErr(r); }
+      S.admNovo = { codigo: r.codigo, nome: nome, wa: wa, ind: r.convidado_por || null }; admCarregar();
     }).catch(function () { t.disabled = false; t.textContent = 'Criar acesso'; toast('Sem conexão.'); });
   };
   ACTS.admFecharNovo = function () { S.admNovo = null; admRender(); };
+  ACTS.admCvAbrir = function (t) { S.cvAberto = t.getAttribute('data-id'); admRender(); var i = document.getElementById('cv_' + S.cvAberto); if (i) i.focus(); };
+  ACTS.admCvFechar = function () { S.cvAberto = null; admRender(); };
+  ACTS.admCvSalvar = function (t) {
+    var id = t.getAttribute('data-id'), v = (document.getElementById('cv_' + id).value || '').trim();
+    rpc('admin_convite', { p_chave: S.adm, p_id: id, p_convite: v }).then(function (r) {
+      if (!r.ok) { var e = r.erro; if (e === 'convite_invalido') toast('Esse código de convite não existe.'); else if (e === 'mesma_pessoa') toast('Não pode indicar a si mesmo.'); else if (e === 'convite_cruzado') toast('Essa pessoa já foi indicada por ele(a).'); else admErr(r); return; }
+      S.cvAberto = null; toast(r.convidado_por ? 'Indicado por ' + r.convidado_por : 'Indicação removida'); admCarregar();
+    }).catch(function () { toast('Sem conexão.'); });
+  };
   ACTS.admCopiar = function () {
     var v = $('#msgwa').value;
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(function () { toast('Copiado'); }, function () { $('#msgwa').select(); toast('Seleciona e copia'); });
