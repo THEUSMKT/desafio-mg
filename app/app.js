@@ -10,6 +10,37 @@
   /* ---------- utilidades ---------- */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function $(sel, root) { return (root || document).querySelector(sel); }
+  var REDUZ = false; try { REDUZ = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { }
+  function tic(p) { try { if (navigator.vibrate) navigator.vibrate(p || 10); } catch (e) { } }
+  function burst(el, n, cores) {
+    if (!el || REDUZ) return;
+    var r = el.getBoundingClientRect(), c = document.createElement('div'), i, s, a, d;
+    cores = cores || ['#ff4331', '#62d48c', '#e8d9a8', '#cfd3dc', '#ffffff'];
+    c.className = 'burst'; c.style.left = (r.left + r.width / 2) + 'px'; c.style.top = (r.top + r.height / 2) + 'px';
+    for (i = 0; i < (n || 16); i++) {
+      s = document.createElement('i'); a = Math.random() * Math.PI * 2; d = 46 + Math.random() * 92;
+      s.style.setProperty('--x', Math.round(Math.cos(a) * d) + 'px'); s.style.setProperty('--y', Math.round(Math.sin(a) * d - 34) + 'px');
+      s.style.setProperty('--r', Math.round(Math.random() * 600 - 300) + 'deg'); s.style.background = cores[i % cores.length]; s.style.animationDelay = (Math.random() * 0.08) + 's';
+      c.appendChild(s);
+    }
+    document.body.appendChild(c); setTimeout(function () { if (c.parentNode) c.parentNode.removeChild(c); }, 1200);
+  }
+  function ripple(b, e) {
+    if (REDUZ) return;
+    b.classList.add('rp');
+    var r = b.getBoundingClientRect(), z = Math.max(r.width, r.height) * 2, s = document.createElement('span');
+    s.className = 'rip'; s.style.width = s.style.height = z + 'px';
+    s.style.left = ((e.clientX || r.left + r.width / 2) - r.left - z / 2) + 'px'; s.style.top = ((e.clientY || r.top + r.height / 2) - r.top - z / 2) + 'px';
+    b.appendChild(s); setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 650);
+  }
+  function contar(root) {
+    if (REDUZ) return;
+    Array.prototype.forEach.call(root.querySelectorAll('.stats .chip b, .big b'), function (b) {
+      var n = parseInt(b.textContent, 10); if (!(n > 0) || String(n) !== b.textContent.trim()) return;
+      var t0 = performance.now();
+      (function f(t) { var p = Math.min(1, (t - t0) / 750); b.textContent = Math.round(n * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(f); else b.textContent = n; })(t0);
+    });
+  }
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { } return null; }
   function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { } return null; }
   function toast(t) { var el = document.getElementById('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(function () { el.classList.remove('on'); }, 2200); }
@@ -26,7 +57,10 @@
       body: JSON.stringify(args || {})
     }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error((j && j.message) || 'erro'); return j; }); });
   }
-  function render(html, cls) { $app.innerHTML = html; window.scrollTo(0, 0); document.body.className = cls || ''; }
+  function render(html, cls) {
+    $app.innerHTML = html; window.scrollTo(0, 0); document.body.className = cls || '';
+    if (S.tmp.nav) { S.tmp.nav = false; $app.classList.add('na'); clearTimeout(S.tmp.naT); S.tmp.naT = setTimeout(function () { $app.classList.remove('na'); }, 1300); contar($app); }
+  }
   function setHtml(html) { var y = window.scrollY; $app.innerHTML = html; window.scrollTo(0, y); }
   function icon(n) {
     var P = {
@@ -42,7 +76,11 @@
     var t = e.target.closest('[data-act]');
     if (!t) return;
     var f = ACTS[t.getAttribute('data-act')];
-    if (f) { if (t.tagName !== 'A') e.preventDefault(); f(t, e); }
+    if (f) { tic(8); if (t.tagName !== 'A') e.preventDefault(); f(t, e); }
+  });
+  document.addEventListener('pointerdown', function (e) {
+    var b = e.target.closest && e.target.closest('.btn, .area, .pst, .gen, .humor button');
+    if (b && !b.disabled) ripple(b, e);
   });
   document.addEventListener('input', function (e) {
     var t = e.target;
@@ -76,6 +114,15 @@
   function nomeAreas(ids) { return ids.map(function (a) { return AREAS[a].curto; }).join(' · '); }
   function bemVindo() { return S.data.membro.genero === 'a' ? 'Bem-vinda' : 'Bem-vindo'; }
   function genBotoes(sel) { return '<div class="gens"><button type="button" class="gen' + (sel === 'o' ? ' on' : '') + '" data-act="gen" data-g="o">Bem-vindo</button><button type="button" class="gen' + (sel === 'a' ? ' on' : '') + '" data-act="gen" data-g="a">Bem-vinda</button></div>'; }
+  function idadeDe(n) {
+    if (!n) return null; var a = String(n).slice(0, 10).split('-'), h = String(hoje()).slice(0, 10).split('-'), i = +h[0] - +a[0];
+    if (+h[1] < +a[1] || (+h[1] === +a[1] && +h[2] < +a[2])) i--; return i;
+  }
+  function ehAniversario() { var n = S.data.membro.nascimento; return !!n && String(n).slice(5, 10) === String(hoje()).slice(5, 10); }
+  function avatar(cls) {
+    var m = S.data.membro, ini = esc(String(primeiroNome()).charAt(0).toUpperCase() || 'M');
+    return '<div class="av ' + (cls || '') + '">' + (m.foto ? '<img src="' + esc(m.foto) + '" alt="">' : '<span>' + ini + '</span>') + '</div>';
+  }
   function primeiroNome() { var m = S.data.membro, a = String(m.apelido || '').trim(); return a || String(m.nome || '').split(' ')[0]; }
 
   function msgCompanheiro(d) { var r = msgCompanheiroBase(d); r.t = String(r.t).replace(/\{nome\}/g, primeiroNome()); return r; }
@@ -149,10 +196,12 @@
     if (p[0] === 'jornada') return telaJornada();
     if (p[0] === 'perfil') return telaPerfil();
     if (p[0] === 'semana') return telaSemana(+p[1]);
+    if (p[0] === 'resumo') return telaResumo(+p[1]);
     if (acabou() && p[0] !== 'dia') return telaFim();
     return telaDia(p[0] === 'dia' ? +p[1] : 0);
   }
-  window.addEventListener('hashchange', route);
+  S.tmp.nav = true;
+  window.addEventListener('hashchange', function () { S.tmp.nav = true; route(); });
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'visible' && S.code && !/^#\/admin/.test(location.hash)) {
       var antes = S.data && S.data.hoje; carregar().then(function () { if (!S.data || S.data.hoje !== antes) route(); else flush(); });
@@ -233,8 +282,37 @@
   };
   ACTS.nomePerfil = function (t) {
     var v = ($('#nmp').value || '').trim(); if (!v) { toast('Escreve teu nome.'); return; }
-    var g = (S.tmp && S.tmp.gen) || S.data.membro.genero || 'o';
-    salvarNome(v, g, t, 'Salvar', function (ok, msg) { if (ok) { toast('Nome salvo'); route(); } else toast(msg || 'Não deu pra salvar.'); });
+    var g = (S.tmp && S.tmp.gen) || S.data.membro.genero || 'o', ne = $('#nasc'), nv = ne ? ne.value : '', ant = String(S.data.membro.nascimento || '').slice(0, 10);
+    salvarNome(v, g, t, 'Salvar', function (ok, msg) {
+      if (!ok) { toast(msg || 'Não deu pra salvar.'); return; }
+      if (nv === ant) { toast('Dados salvos'); route(); return; }
+      rpc('salvar_nascimento', { p_codigo: S.code, p_data: nv || null }).then(function (r) {
+        if (r.ok) { S.data.membro.nascimento = nv || null; ls('mg_cache', JSON.stringify(S.data)); toast('Dados salvos'); route(); }
+        else toast(r.erro === 'data_invalida' ? 'Confere a data de aniversário.' : 'O nome foi salvo, mas a data não.');
+      }).catch(function () { toast('O nome foi salvo, mas a data não. Sem conexão.'); });
+    });
+  };
+  ACTS.fotoPick = function () { var i = $('#fotoin'); if (i) i.click(); };
+  function perfilMantem() { var y = window.scrollY; telaPerfil(); window.scrollTo(0, y); }
+  ACTS.fotoSel = function (t) {
+    var f = t.files && t.files[0]; if (!f) return;
+    toast('Ajustando a foto…');
+    var url = URL.createObjectURL(f), img = new Image();
+    img.onload = function () {
+      var N = 320, c = document.createElement('canvas'); c.width = c.height = N;
+      var x = c.getContext('2d'), w = img.naturalWidth, hh = img.naturalHeight, s = Math.min(w, hh);
+      x.fillStyle = '#0f0f11'; x.fillRect(0, 0, N, N); x.drawImage(img, (w - s) / 2, (hh - s) / 2, s, s, 0, 0, N, N); URL.revokeObjectURL(url);
+      var q = 0.85, d = c.toDataURL('image/jpeg', q); while (d.length > 120000 && q > 0.4) { q -= 0.1; d = c.toDataURL('image/jpeg', q); }
+      rpc('salvar_foto', { p_codigo: S.code, p_foto: d }).then(function (r) {
+        if (r.ok) { S.data.membro.foto = d; ls('mg_cache', JSON.stringify(S.data)); toast('Foto salva'); perfilMantem(); }
+        else toast(r.erro === 'foto_grande' ? 'A foto ficou grande demais.' : 'Não deu pra salvar a foto.');
+      }).catch(function () { toast('Sem conexão.'); });
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); toast('Não consegui abrir essa imagem.'); };
+    img.src = url; t.value = '';
+  };
+  ACTS.fotoTirar = function () {
+    rpc('salvar_foto', { p_codigo: S.code, p_foto: '' }).then(function (r) { if (r.ok) { S.data.membro.foto = null; ls('mg_cache', JSON.stringify(S.data)); toast('Foto removida'); perfilMantem(); } else toast('Não deu pra remover.'); }).catch(function () { toast('Sem conexão.'); });
   };
 
   /* ---------- escolha de áreas ---------- */
@@ -304,10 +382,10 @@
     h += '<div class="stack">';
     var mc = eHoje ? msgCompanheiro(d) : null, nenhum = !feitoDia(d);
     var dica = solo ? (etapa === 'missao' && !feitoA(foco)) : (eHoje && nenhum && tipo !== 'revisao');
-    h += '<div class="dia-hd">' + (eHoje ? '<div class="oi">' + bemVindo() + ', <b>' + esc(primeiroNome()) + '</b></div>' : '') + '<div class="kick">Semana ' + sem + ' · ' + esc(S0.tema) + '</div><h1>Dia ' + d + ' <span class="muted" style="font-size:20px">de 90</span></h1>' +
+    h += '<div class="dia-hd">' + (eHoje ? '<div class="oi">' + (m.foto ? avatar('sm') : '') + '<span>' + (ehAniversario() ? 'Feliz aniversário, <b>' + esc(primeiroNome()) + '</b>!' : bemVindo() + ', <b>' + esc(primeiroNome()) + '</b>') + '</span></div>' : '') + '<div class="kick">Semana ' + sem + ' · ' + esc(S0.tema) + '</div><h1>Dia ' + d + ' <span class="muted" style="font-size:20px">de 90</span></h1>' +
       '<div class="bar"><i style="width:' + Math.round(d / 90 * 100) + '%"></i></div>' +
       '<div class="stats"><span class="chip">Sequência: <b>' + seq + '</b></span><span class="chip">Dias feitos: <b>' + tot + '</b></span></div></div>';
-    if (!eHoje) h += '<div class="card" style="border-color:#4a4a52">Tu tá revendo o <b>dia ' + d + '</b>. Pode ajustar o que marcou. <a href="#/hoje">Voltar pra hoje</a></div>';
+    if (!eHoje) h += '<div class="card" style="border-color:#4a4a52">Tu tá revendo o <b>dia ' + d + '</b>. Pode ajustar o que marcou. <a href="#/resumo/' + d + '">Ver resumo</a> · <a href="#/hoje">Voltar pra hoje</a></div>';
     else if (mc.tipo === 'retomada' && (!solo || !nFeitas)) h += '<div class="card comp retomada"><div class="who">Modo retomada</div><p>' + esc(mc.t) + '</p></div>';
     var abrir = eHoje && mc && mc.tipo === 'retomada';
     /* missões */
@@ -337,6 +415,7 @@
         if (areas.length > 1 && (outras || feitoA(foco))) h += '<button class="voltar" data-act="focoVoltar">‹ ' + (outras ? 'Escolher outra área' : 'Voltar') + '</button>';
         if (dica) h += '<div class="dica"><span class="mini"></span><p>Concluiu a tarefa? <b>Toca no quadrado vazio</b> da direita pra registrar.</p></div>';
         h += misCard(foco, d, ci, abrir, dica, true);
+        if (m.gatilho && !feitoA(foco)) h += '<p class="small muted momento">Teu momento fixo: <b>' + esc(m.gatilho) + '</b></p>';
       } else {
         h += '<div class="card feita"><div class="ok-ic">' + checkSvg() + '</div><div><h3>Missões de hoje concluídas</h3><p class="muted" style="margin:4px 0 0">Boa, ' + esc(primeiroNome()) + '! Tu fez tudo por hoje.</p></div></div>';
       }
@@ -347,7 +426,7 @@
       for (var i = 1; i <= 5; i++) hb += '<button class="' + (ci.humor === i ? 'on' : '') + '" data-act="humor" data-v="' + i + '" data-d="' + d + '"><b>' + i + '</b>' + hv[i - 1] + '</button>';
       var pend2 = eHoje && !ci.humor;
       h += '<div class="card ' + (pend2 ? 'fecha' : '') + '"><div class="hh"><h3>' + (eHoje ? 'Fim do dia: como foi o teu dia?' : 'Como foi esse dia?') + '</h3>' + (pend2 ? '<span class="falta">Falta responder</span>' : (eHoje ? '<span class="resp">Respondido</span>' : '')) + '</div>' +
-        (pend2 ? '<p class="aviso"><b>Responde só quando o teu dia acabar.</b> Se tu terminou tudo cedo, tá tudo certo: volta aqui antes de dormir e dá uma nota de 1 a 5. É isso que fecha o teu dia.</p>' : '') + '<div class="humor">' + hb + '</div>' +
+        (pend2 ? '<p class="aviso"><b>Responde só quando o teu dia acabar.</b></p>' : '') + '<div class="humor">' + hb + '</div>' +
         '<input class="inp" id="nota" maxlength="140" placeholder="Uma linha sobre o teu dia (opcional)" value="' + esc(ci.nota || '') + '" data-d="' + d + '" style="margin-top:8px"></div>';
     }
     if (eHoje && mc.tipo !== 'retomada') h += '<div class="card comp"><div class="who">' + (mc.tipo === 'ok' ? 'Dia registrado' : 'Frase do dia') + '</div><p>' + esc(String(mc.t).replace(/^Dia \d+\.\s*/, '')) + '</p></div>';
@@ -357,6 +436,13 @@
     h += '</div></div>' + nav('hoje');
     render(h);
     var nota = $('#nota'); if (nota) nota.addEventListener('blur', function () { var dd = +nota.getAttribute('data-d'); var c = getCi(dd), v = nota.value.slice(0, 140); if ((c ? c.nota || '' : '') !== v) { setCi(dd, { nota: v }); agendar(dd); } });
+    if (S.tmp.anim) {
+      var an = S.tmp.anim; S.tmp.anim = null;
+      Array.prototype.forEach.call($app.querySelectorAll('.stack > .escolha, .stack > button.area, .stack > .mis, .stack > .passo, .stack > .voltar, .stack > .dica, .stack > .card.feita'), function (el, i) { el.classList.add('sl-' + an); el.style.animationDelay = (i * 0.06) + 's'; });
+    }
+    if (S.tmp.celebra && etapa === 'fim') { S.tmp.celebra = false; setTimeout(function () { burst($app.querySelector('.ok-ic'), 30); tic([20, 40, 20, 40, 60]); }, 250); }
+    if (S.tmp.popH) { S.tmp.popH = false; var hb = $app.querySelector('.humor button.on'); if (hb) { hb.classList.add('pop'); burst(hb, 10); } }
+    if (eHoje && ehAniversario() && !S.tmp.nivBurst) { S.tmp.nivBurst = true; setTimeout(function () { burst($app.querySelector('.oi'), 40); tic([20, 40, 20, 40, 60]); }, 600); }
     introAuto(eHoje, sem);
   }
   function formRev(sem, tm) {
@@ -372,20 +458,22 @@
     clearTimeout(S.tmp.tf);
     f[k] = !f[k]; setCi(d, { feito: f }); enfileirar(d);
     var card = t.closest('.mis'); if (card) card.classList.toggle('feito', !!f[k]);
+    if (f[k]) { burst(t.querySelector('.box'), 18); tic([14, 30, 14]); }
     if (f[k] && k !== 'final' && d === diaAtual() && card && card.classList.contains('solo')) {
       var cap = t.querySelector('.cap'); if (cap) cap.textContent = 'Feito';
-      S.tmp.tf = setTimeout(function () { if (naTelaHoje()) { S.tmp.foco = null; telaDiaRefresh(d); window.scrollTo(0, 0); } }, 800);
+      S.tmp.tf = setTimeout(function () { if (naTelaHoje()) { S.tmp.foco = null; S.tmp.anim = 'dn'; S.tmp.celebra = true; telaDiaRefresh(d); window.scrollTo(0, 0); } }, 850);
       return;
     }
     telaDiaRefresh(d);
   };
-  ACTS.foco = function (t) { S.tmp.foco = t.getAttribute('data-k'); telaDia(0); window.scrollTo(0, 0); };
-  ACTS.focoVoltar = function () { S.tmp.foco = null; telaDia(0); window.scrollTo(0, 0); };
+  ACTS.foco = function (t) { S.tmp.foco = t.getAttribute('data-k'); S.tmp.anim = 'dn'; telaDia(0); window.scrollTo(0, 0); };
+  ACTS.focoVoltar = function () { S.tmp.foco = null; S.tmp.anim = 'dp'; telaDia(0); window.scrollTo(0, 0); };
   function telaDiaRefresh(d) { var y = window.scrollY, n = $('#nota'); var v = n ? n.value : null; telaDia(d === diaAtual() ? 0 : d); if (v != null && $('#nota')) $('#nota').value = v; window.scrollTo(0, y); }
-  ACTS.humor = function (t) { var d = +t.getAttribute('data-d'), v = +t.getAttribute('data-v'), c = getCi(d); setCi(d, { humor: c && c.humor === v ? null : v }); enfileirar(d); telaDiaRefresh(d); };
+  ACTS.humor = function (t) { var d = +t.getAttribute('data-d'), v = +t.getAttribute('data-v'), c = getCi(d); setCi(d, { humor: c && c.humor === v ? null : v }); if (!(c && c.humor === v)) { S.tmp.popH = true; tic([12, 30, 12]); } enfileirar(d); telaDiaRefresh(d); };
+  ACTS.gatChip = function (t) { var i = $('#gat'); if (i) i.value = t.getAttribute('data-t'); var bs = document.querySelectorAll('.momentos .pst'); for (var k = 0; k < bs.length; k++) bs[k].classList.toggle('at', bs[k] === t); };
   ACTS.gatilho = function () {
-    var v = ($('#gat').value || '').trim(); if (!v) { toast('Escreve teu gatilho primeiro.'); return; }
-    rpc('salvar_gatilho', { p_codigo: S.code, p_texto: v }).then(function (r) { if (r.ok) { S.data.membro.gatilho = v.slice(0, 200); ls('mg_cache', JSON.stringify(S.data)); toast('Gatilho salvo'); route(); } else toast('Não deu pra salvar.'); }).catch(function () { toast('Sem conexão.'); });
+    var v = ($('#gat').value || '').trim(); if (!v) { toast('Escolhe ou escreve o teu momento primeiro.'); return; }
+    rpc('salvar_gatilho', { p_codigo: S.code, p_texto: v }).then(function (r) { if (r.ok) { S.data.membro.gatilho = v.slice(0, 200); ls('mg_cache', JSON.stringify(S.data)); toast('Momento salvo'); route(); } else toast('Não deu pra salvar.'); }).catch(function () { toast('Sem conexão.'); });
   };
   ACTS.salvarRev = function (t) {
     var sem = +t.getAttribute('data-s'), g = function (k) { var e = $('[data-rev=' + k + ']'); return e ? e.value : ''; };
@@ -449,7 +537,7 @@
     var o = $('#intro'); if (!o || o.classList.contains('saindo')) return;
     var n = introSlides(S.tmp.introM).length, i = S.tmp.introI || 0, j = i + dir;
     if (j < 0 || j >= n) { var s = o.querySelector('.sl'); if (s) { s.style.transition = 'transform .2s, opacity .2s'; s.style.transform = ''; s.style.opacity = ''; } return; }
-    S.tmp.introI = j; S.tmp.introDir = dir; introRender();
+    S.tmp.introI = j; S.tmp.introDir = dir; tic(8); introRender();
   }
   function introGestos(o) {
     var sx = null, sy = null, dx = 0, arr = false;
@@ -559,12 +647,12 @@
     }).then(function () { ls('mg_push', null); toast('Lembrete desligado'); route(); }).catch(function () { t.disabled = false; toast('Não deu pra desligar agora.'); });
   };
   ACTS.pushX = function () { ls('mg_push_x', '1'); route(); };
-  document.addEventListener('change', function (e) { var t = e.target; if (t.getAttribute && t.getAttribute('data-chg') === 'pushHora') ACTS.pushHora(t); });
+  document.addEventListener('change', function (e) { var t = e.target, c = t.getAttribute && t.getAttribute('data-chg'); if (c === 'pushHora') ACTS.pushHora(t); else if (c === 'fotoSel') ACTS.fotoSel(t); });
 
   /* ---------- jornada ---------- */
   function telaJornada() {
     var hj = diaAtual(), areas = S.data.membro.areas, h = '<div class="wrap">' + topo();
-    h += '<div class="stack"><div><h1 style="font-size:30px">Tua jornada</h1><p class="muted" style="margin-top:6px">Toca num dia que já passou pra ver ou ajustar.</p></div>';
+    h += '<div class="stack"><div><h1 style="font-size:30px">Tua jornada</h1><p class="muted" style="margin-top:6px">Toca num dia que já passou pra ver o resumo e o diagnóstico dele.</p></div>';
     h += '<div class="big"><div><b>' + totalFeitos() + '</b><span>dias feitos</span></div><div><b>' + sequencia() + '</b><span>sequência</span></div><div><b>' + melhorSeq() + '</b><span>melhor sequência</span></div></div>';
     h += '<div class="legend"><span><i style="background:var(--red)"></i>feito</span><span><i style="border:1px solid #2c2c33;background:#101012"></i>não marcado</span><span><i style="outline:2px solid var(--silver);outline-offset:-1px"></i>hoje</span><span><i style="background:var(--silver);border-radius:50%;width:7px;height:7px"></i>revisão</span></div>';
     var faseAtual = 0;
@@ -585,7 +673,84 @@
     h += '<p class="small muted">Áreas: ' + esc(nomeAreas(areas)) + '</p></div></div>' + nav('jornada');
     render(h);
   }
-  ACTS.abrirDia = function (t) { location.hash = '#/dia/' + t.getAttribute('data-d'); };
+  ACTS.abrirDia = function (t) { var d = +t.getAttribute('data-d'); location.hash = d < diaAtual() ? '#/resumo/' + d : '#/hoje'; };
+  /* ---------- resumo de um dia que já passou ---------- */
+  var HV = ['', 'Pesado', 'Ruim', 'Ok', 'Bom', 'Ótimo'], DSEM = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+  function dataDoDia(d) {
+    var p = String(S.data.membro.inicio).slice(0, 10).split('-'), x = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + d - 1));
+    var z = function (n) { return (n < 10 ? '0' : '') + n; };
+    return DSEM[x.getUTCDay()] + ', ' + z(x.getUTCDate()) + '/' + z(x.getUTCMonth() + 1);
+  }
+  function seqAte(d) { var n = 0, x = d; while (x >= 1) { var e = estadoDia(x); if (e === 1) n++; else if (e === -1) break; x--; } return n; }
+  function listaE(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1]; }
+  function diagnosticoDia(d, ci, areas, tipo) {
+    var h = ci.humor, nota = String(ci.nota || ''), t = [], tag, cls;
+    if (tipo === 'revisao') {
+      var sem = semanaDoDia(d), rv = revisaoDe(sem), n = 0, x;
+      for (x = d - 6; x < d; x++) if (feitoDia(x)) n++;
+      var preench = rv && (rv.vitoria || rv.travou || rv.ajuste);
+      tag = preench ? 'Revisão feita' : 'Revisão em branco'; cls = preench ? 'forte' : 'branco';
+      t.push('Nesta semana tu fez missão em ' + n + ' de 6 dias' + (n >= 5 ? ': semana forte.' : n >= 3 ? ': dá pra subir um pouco.' : ': foi uma semana difícil, e tudo bem recomeçar.'));
+      t.push(preench ? 'Tu apontou o que deu certo, o que travou e o ajuste. Leva esse ajuste pra semana que vem.' : 'A revisão leva 2 minutos e mostra o que ajustar. Dá pra fazer agora.');
+      return { tag: tag, cls: cls, texto: t.join(' ') };
+    }
+    if (tipo === 'final') {
+      var ok = ci.feito && ci.feito.final;
+      return { tag: ok ? 'Desafio fechado' : 'Carta pendente', cls: ok ? 'forte' : 'parcial', texto: ok ? 'Tu chegou ao dia 90 com ' + totalFeitos() + ' dias de missão feitos. Isso é prova, não discurso.' : 'Falta a carta pra ti mesmo. Escreve numa nota do celular e marca aqui.' };
+    }
+    var f = areas.filter(function (a) { return ci.feito && ci.feito[a]; }).length, n2 = areas.length;
+    var falt = areas.filter(function (a) { return !(ci.feito && ci.feito[a]); }).map(function (a) { return AREAS[a].curto; });
+    if (f === n2) {
+      if (h >= 4) { tag = 'Dia forte'; cls = 'forte'; t.push('Tu cumpriu tudo e fechou o dia com a cabeça boa. Esse é o ritmo que vira hábito.'); }
+      else if (h === 3) { tag = 'Dia sólido'; cls = 'forte'; t.push('Tu cumpriu tudo, num dia só ok. Constância vale mais que empolgação: manter nesse nível já constrói o hábito.'); }
+      else if (h) { tag = 'Dia pesado, cumprido'; cls = 'forte'; t.push('Tu cumpriu tudo mesmo num dia pesado. Isso é constância de verdade. Descansa, e se precisar, amanhã começa pela versão mínima.'); }
+      else { tag = 'Dia cumprido'; cls = 'forte'; t.push('Tu cumpriu tudo. Só faltou contar como foi o dia: é isso que fecha o dia e mostra o teu padrão.'); }
+    } else if (f > 0) {
+      tag = 'Dia parcial'; cls = 'parcial';
+      t.push('Tu fez ' + f + ' de ' + n2 + ' missões. Ficou faltando ' + listaE(falt) + '. Parcial conta: o que importa é não zerar.');
+      if (h && h <= 2) t.push('O dia foi pesado, então fazer parte já foi uma vitória.');
+      else t.push('Quando faltar tempo, começa pela versão mínima.');
+    } else {
+      tag = h ? 'Dia sem missão' : 'Dia em branco'; cls = 'branco';
+      t.push(h ? 'Tu contou como foi o dia, mas não marcou missão.' : 'Esse dia ficou em branco.');
+      t.push('Acontece, e um dia isolado não decide nada. O que decide é voltar: na próxima, vai de versão mínima.');
+    }
+    var sq = seqAte(d); if (f > 0 && sq >= 2) t.push('Sequência: ' + sq + ' dias seguidos até aqui.');
+    if (/cansad|exaust|sono|dormi mal|sem energia/i.test(nota)) t.push('Tu falou de cansaço: dorme cedo e faz a missão logo no começo do dia, quando a energia é maior.');
+    else if (/sem tempo|correria|corrido|trabalh|prova|faculdade/i.test(nota)) t.push('Tu falou de falta de tempo: trava um horário fixo pra missão ou usa a versão mínima.');
+    return { tag: tag, cls: cls, texto: t.join(' ') };
+  }
+  function telaResumo(d) {
+    var hj = diaAtual();
+    if (!d || d < 1) { location.hash = '#/jornada'; return; }
+    if (d >= hj && !acabou()) { location.hash = d === hj ? '#/hoje' : '#/jornada'; return; }
+    var m = S.data.membro, areas = m.areas, ci = getCi(d) || { feito: {}, humor: null, nota: '' }, sem = semanaDoDia(d), S0 = SEMANAS[sem - 1];
+    var tipo = missaoDoDia(areas[0], d).tipo, dg = diagnosticoDia(d, ci, areas, tipo), li = [], k = 0;
+    function L(cls, html) { li.push('<li class="' + cls + ' rv" style="--d:' + (0.25 + 0.09 * k++).toFixed(2) + 's">' + html + '</li>'); }
+    if (tipo === 'revisao') {
+      var rv = revisaoDe(sem) || {};
+      L(rv.vitoria ? 'ok' : 'no', '<b>Vitória da semana:</b> ' + (rv.vitoria ? esc(rv.vitoria) : 'não respondeu'));
+      L(rv.travou ? 'ok' : 'no', '<b>O que travou:</b> ' + (rv.travou ? esc(rv.travou) : 'não respondeu'));
+      L(rv.ajuste ? 'ok' : 'no', '<b>Ajuste pra próxima semana:</b> ' + (rv.ajuste ? esc(rv.ajuste) : 'não respondeu'));
+    } else if (tipo === 'final') {
+      L(ci.feito && ci.feito.final ? 'ok' : 'no', '<b>Carta pra ti mesmo:</b> ' + (ci.feito && ci.feito.final ? 'feita' : 'não marcada'));
+    } else {
+      var f = areas.filter(function (a) { return ci.feito && ci.feito[a]; }).length;
+      L('inf', '<b>Missões:</b> ' + f + ' de ' + areas.length);
+      areas.forEach(function (a) { var on = ci.feito && ci.feito[a]; L(on ? 'ok' : 'no', '<b>' + esc(AREAS[a].curto) + ':</b> ' + esc(missaoDoDia(a, d).titulo) + (on ? '' : ' (não registrada)')); });
+    }
+    if (tipo !== 'revisao') {
+      L(ci.humor ? 'inf' : 'no', ci.humor ? '<b>Como foi o dia:</b> ' + ci.humor + ' · ' + HV[ci.humor] : '<b>Como foi o dia:</b> não respondeu');
+      if (ci.nota) L('inf', '<b>Tua nota:</b> “' + esc(ci.nota) + '”');
+    }
+    var h = '<div class="wrap">' + topo('<a class="chip" href="#/jornada">Voltar</a>') + '<div class="stack">' +
+      '<div class="dia-hd"><div class="kick">Semana ' + sem + ' · ' + esc(S0.tema) + '</div><h1>Dia ' + d + ' <span class="muted" style="font-size:18px">' + dataDoDia(d) + '</span></h1></div>' +
+      '<div class="card"><h3>Resumo do dia</h3><ul class="topicos">' + li.join('') + '</ul></div>' +
+      '<div class="card diag ' + dg.cls + '"><span class="tagd">' + esc(dg.tag) + '</span><h3>Diagnóstico</h3><p>' + esc(dg.texto) + '</p></div>' +
+      '<div class="acts"><a class="btn dark block" href="#/' + (tipo === 'revisao' ? 'semana/' + sem : 'dia/' + d) + '">' + (tipo === 'revisao' ? 'Ver ou editar a revisão' : 'Ajustar esse dia') + '</a></div>' +
+      '</div></div>' + nav('jornada');
+    render(h);
+  }
   function telaSemana(sem) {
     if (!sem || sem < 1 || sem > 13) { location.hash = '#/jornada'; return; }
     var W = SEMANAS[sem - 1], rv = revisaoDe(sem) || {}, tm = S.tmp['rev' + sem] || { v: rv.vitoria || '', t: rv.travou || '', a: rv.ajuste || '' };
@@ -597,13 +762,24 @@
   function telaPerfil() {
     S.tmp = S.tmp || {}; S.tmp.gen = S.data.membro.genero || null;
     var m = S.data.membro, pk = C.PACOTES[m.pacote] || C.PACOTES[1], rest = m.valido_ate ? diasEntre(hoje(), m.valido_ate) : null;
-    var h = '<div class="wrap">' + topo() + '<div class="stack"><h1 style="font-size:30px">Perfil</h1>';
-    h += '<div class="card"><h3>' + esc(m.nome) + '</h3><p class="muted" style="margin:4px 0 12px">' + esc(pk.nome) + ' · ' + (pk.areas === 1 ? '1 área' : 'até ' + pk.areas + ' áreas') + '</p>' +
-      '<p style="margin:0">Áreas: <b>' + esc(nomeAreas(m.areas)) + '</b></p>' +
+    var idade = idadeDe(m.nascimento), mom = ['Quando eu acordar', 'Depois do almoço', 'Quando eu chegar em casa', 'Antes de dormir'];
+    var h = '<div class="wrap">' + topo() + '<div class="stack">';
+    h += '<div class="card hero"><div class="avw" data-act="fotoPick">' + avatar('lg') + '<span class="camb">' + '<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>' + '</span></div>' +
+      '<div class="hi"><h2>' + esc(primeiroNome()) + '</h2><p class="muted">' + esc(m.nome) + (idade != null ? ' · ' + idade + ' anos' : '') + '</p><span class="badge ativo">' + esc(pk.nome) + '</span>' +
+      '<div class="minhas">' + m.areas.map(function (a) { return '<span class="achip" style="--c:' + AREAS[a].cor + '"><i></i>' + esc(AREAS[a].curto) + '</span>'; }).join('') + '</div></div>' +
+      '<div class="fa"><button class="btn sm dark" data-act="fotoPick">' + (m.foto ? 'Trocar foto' : 'Colocar foto') + '</button>' + (m.foto ? '<button class="btn sm ghost" data-act="fotoTirar">Remover foto</button>' : '') + '</div>' +
+      '<input type="file" id="fotoin" accept="image/*" hidden data-chg="fotoSel"></div>';
+    h += '<div class="card"><h3>Teus dados</h3><label class="lb">Como tu quer ser chamado</label><input class="inp" id="nmp" maxlength="30" value="' + esc(m.apelido || '') + '">' +
+      '<label class="lb">Como tu prefere ser recebido</label>' + genBotoes(m.genero) +
+      '<label class="lb">Data de aniversário (opcional)</label><input class="inp" type="date" id="nasc" min="1930-01-01" max="' + esc(String(hoje()).slice(0, 10)) + '" value="' + esc(String(m.nascimento || '').slice(0, 10)) + '">' +
+      '<button class="btn sm" style="margin-top:12px" data-act="nomePerfil">Salvar</button></div>';
+    h += '<div class="card"><h3>' + (m.areas.length === 1 ? 'Tua área no acompanhamento' : 'Tuas áreas no acompanhamento') + '</h3><p class="muted" style="margin:4px 0 6px">' + esc(pk.nome) + ' · ' + m.areas.length + ' de ' + pk.areas + (pk.areas === 1 ? ' área' : ' áreas') + '</p>' +
+      '<div class="alist">' + m.areas.map(function (a) { var A = AREAS[a]; return '<div class="ai"><div class="ic" style="color:' + A.cor + '">' + esc(A.curto.charAt(0)) + '</div><div><b>' + esc(A.nome) + '</b><small>' + esc(A.desc) + '</small></div></div>'; }).join('') + '</div>' +
       (m.valido_ate ? '<p style="margin:6px 0 0">Acesso até <b>' + fmt(m.valido_ate) + '</b>' + (rest != null ? ' <span class="muted">(' + (rest >= 0 ? rest + ' dias' : 'vencido') + ')</span>' : '') + '</p>' : '') +
       '<div class="acts"><a class="btn sm dark" href="#/areas" data-act="trocarAreas">Trocar áreas</a></div></div>';
-    h += '<div class="card"><h3>Teu nome</h3><p class="small muted" style="margin:6px 0 10px">É assim que o app te chama e te recebe.</p><input class="inp" id="nmp" maxlength="30" value="' + esc(m.apelido || '') + '">' + genBotoes(m.genero) + '<button class="btn sm" style="margin-top:10px" data-act="nomePerfil">Salvar</button></div>';
-    h += '<div class="card"><h3>Teu gatilho</h3><p class="small muted" style="margin:6px 0 10px">Quando eu… eu faço minha missão.</p><input class="inp" id="gat" maxlength="120" value="' + esc(m.gatilho || '') + '" placeholder="Quando eu acordar, eu faço minha missão"><button class="btn sm" style="margin-top:10px" data-act="gatilho">Salvar</button></div>';
+    h += '<div class="card"><h3>Teu momento fixo</h3><p class="small muted" style="margin:6px 0 12px">Escolhe um momento do teu dia pra fazer a missão, sempre o mesmo. Quem decide isso antes cumpre mais, porque não precisa pensar na hora.</p>' +
+      '<div class="passos momentos">' + mom.map(function (x) { return '<button class="pst ' + (m.gatilho === x ? 'at' : '') + '" data-act="gatChip" data-t="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
+      '<input class="inp" id="gat" maxlength="120" style="margin-top:12px" value="' + esc(m.gatilho || '') + '" placeholder="Ou escreve o teu. Ex.: depois do treino"><button class="btn sm" style="margin-top:10px" data-act="gatilho">Salvar</button></div>';
     h += '<div class="card"><h3>Lembrete do fim do dia</h3><p class="small muted" style="margin:6px 0 12px">Todo dia, no horário que tu escolher, o app te avisa pra contar como foi o teu dia. Se tu já respondeu, não manda.</p><div id="pushbody"></div></div>';
     h += '<div class="card"><h3>Acompanhamento pessoal</h3><p class="muted" style="margin:6px 0 12px">Tua assinatura inclui o nosso acompanhamento. Conta como tá indo, tira dúvida ou pede ajuste.</p>' +
       '<a class="btn block" href="' + waLink('Fala MG! Aqui é ' + m.nome + ', do Desafio MG. ') + '">Falar com a gente</a>' +

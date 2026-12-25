@@ -13,7 +13,7 @@ var AREAS = {
 };
 
 var SEMANAS = [
-  { n: 1,  fase: 1, tema: 'Começar sem estar pronto',        resumo: 'Tu não precisa de motivação perfeita. Precisa de um primeiro passo e de um gatilho fixo.', fe: 'Pede coragem pra começar sem estar pronto.' },
+  { n: 1,  fase: 1, tema: 'Começar sem estar pronto',        resumo: 'Tu não precisa de motivação perfeita. Precisa de um primeiro passo e de um momento fixo no teu dia.', fe: 'Pede coragem pra começar sem estar pronto.' },
   { n: 2,  fase: 1, tema: 'Rotina mínima',                   resumo: 'Menos improviso, mais ritmo. Uma rotina pequena que tu consegue manter vale mais que uma grande que cai na terça.', fe: 'Cria um horário fixo com Deus, mesmo que curto.' },
   { n: 3,  fase: 1, tema: 'Cortar o que te trava',           resumo: 'Antes de acrescentar, tira o que rouba tua energia, teu tempo e tua atenção.', fe: 'Pede que Deus te mostre o que precisa sair da tua vida.' },
   { n: 4,  fase: 1, tema: 'Primeiro marco',                  resumo: 'Fecha o primeiro mês. Olha o que funcionou, o que travou e define a meta da próxima fase.', fe: 'Agradece pelo primeiro mês e entrega a próxima fase em oração.' },
@@ -32,7 +32,7 @@ var SEMANAS = [
 var LISTAS = {
   mente: [
     ['Escolhe tua prioridade', 'Escreve a 1 coisa que mais quer mudar em 90 dias e por quê. Três linhas bastam.'],
-    ['Define teu gatilho', 'Escreve: "Quando eu [momento do dia], eu faço minha missão." Escolhe um horário real.'],
+    ['Define teu momento fixo', 'Escolhe um momento do teu dia pra fazer a missão, tipo "quando eu acordar". Decidir antes ajuda a cumprir. Salva no teu Perfil.'],
     ['10 minutos de início', 'Faz 10 minutos da coisa que mais adias. Só começar, sem cobrar resultado.'],
     ['Prepara a véspera', 'Antes de dormir, deixa separado tudo que tu vai precisar pra missão de amanhã.'],
     ['Lista de 3', 'Escreve as 3 tarefas que mais importam hoje e faz a primeira antes de abrir qualquer rede.'],
@@ -41,7 +41,7 @@ var LISTAS = {
     ['Horário de acordar', 'Escolhe um horário de acordar que tu consegue manter a semana toda e cumpre hoje.'],
     ['Cama feita', 'Arruma a cama assim que levantar. É a primeira vitória do dia.'],
     ['Bloco de foco', '25 minutos numa tarefa só, com o celular em outro cômodo. Depois, 5 minutos de pausa.'],
-    ['Menos um gatilho', 'Tira da tela inicial o app que mais rouba teu tempo.'],
+    ['Menos uma tentação', 'Tira da tela inicial o app que mais rouba teu tempo.'],
     ['Planeja amanhã', 'À noite, escreve as 3 prioridades de amanhã em ordem de importância.'],
     ['Manhã de 15 minutos', 'Água, cama feita e a prioridade do dia escrita. Só isso, sem pressa.'],
 
