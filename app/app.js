@@ -805,19 +805,20 @@
     var m = S.data.membro, pk = C.PACOTES[m.pacote] || C.PACOTES[1], rest = m.valido_ate ? diasEntre(hoje(), m.valido_ate) : null;
     var idade = idadeDe(m.nascimento), mom = ['Quando eu acordar', 'Depois do almoço', 'Quando eu chegar em casa', 'Antes de dormir'];
     var h = '<div class="wrap">' + topo() + '<div class="stack">';
-    h += '<div class="card hero"><div class="avw" data-act="fotoPick">' + avatar('lg') + '<span class="camb">' + '<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>' + '</span></div>' +
+    h += '<div class="card hero eu"><div class="euT"><div class="avw" data-act="fotoPick">' + avatar('lg') + '<span class="camb">' + '<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>' + '</span></div>' +
       '<div class="hi"><h2>' + esc(primeiroNome()) + '</h2><p class="muted">' + esc(m.nome) + (idade != null ? ' · ' + idade + ' anos' : '') + '</p><span class="badge ativo">' + (m.teste ? 'Convidado' : esc(pk.nome)) + '</span>' +
-      '<div class="minhas">' + m.areas.map(function (a) { return '<span class="achip" style="--c:' + AREAS[a].cor + '"><i></i>' + esc(AREAS[a].curto) + '</span>'; }).join('') + '</div></div>' +
-      '<div class="fa"><button class="btn sm dark" data-act="fotoPick">' + (m.foto ? 'Trocar foto' : 'Colocar foto') + '</button>' + (m.foto ? '<button class="btn sm ghost" data-act="fotoTirar">Remover foto</button>' : '') + '</div>' +
-      '<input type="file" id="fotoin" accept="image/*" hidden data-chg="fotoSel"></div>';
-    h += '<div class="card"><h3>Teus dados</h3><label class="lb">Como tu quer ser chamado</label><input class="inp" id="nmp" maxlength="30" value="' + esc(m.apelido || '') + '">' +
-      '<label class="lb">Como tu prefere ser recebido</label>' + genBotoes(m.genero) +
-      '<label class="lb">Data de aniversário (opcional)</label><input class="inp" type="date" id="nasc" min="1930-01-01" max="' + esc(String(hoje()).slice(0, 10)) + '" value="' + esc(String(m.nascimento || '').slice(0, 10)) + '">' +
-      '<button class="btn sm" style="margin-top:12px" data-act="nomePerfil">Salvar</button></div>';
-    h += '<div class="card"><h3>' + (m.areas.length === 1 ? 'Tua área no acompanhamento' : 'Tuas áreas no acompanhamento') + '</h3><p class="muted" style="margin:4px 0 6px">' + (m.teste ? 'Semana grátis' : esc(pk.nome)) + ' · ' + m.areas.length + ' de ' + pk.areas + (pk.areas === 1 ? ' área' : ' áreas') + '</p>' +
+      '</div></div>' +
+      '<div class="fa">' + (m.foto ? '<button class="lk" data-act="fotoPick">Trocar foto</button><button class="lk" data-act="fotoTirar">Remover foto</button>' : '<button class="lk" data-act="fotoPick">Colocar foto</button>') + '</div>' +
+      '<input type="file" id="fotoin" accept="image/*" hidden data-chg="fotoSel">' +
+      '<div class="euF"><div class="euL"><label for="nmp">Como te chamar</label><input class="inp" id="nmp" maxlength="30" value="' + esc(m.apelido || '') + '"></div>' +
+      '<div class="euL"><label for="nasc">Aniversário (opcional)</label><input class="inp" type="date" id="nasc" min="1930-01-01" max="' + esc(String(hoje()).slice(0, 10)) + '" value="' + esc(String(m.nascimento || '').slice(0, 10)) + '"></div>' +
+      '<div class="euL"><label>Como te receber</label>' + genBotoes(m.genero) + '</div>' +
+      '<button class="btn sm block" data-act="nomePerfil">Salvar</button></div>' +
+      '<details class="euA"><summary class="btn sm dark block">' + (m.areas.length === 1 ? 'Tua área no acompanhamento' : 'Tuas áreas no acompanhamento') + '</summary>' +
+      '<p class="small muted" style="margin:12px 0 6px">' + (m.teste ? 'Semana grátis' : esc(pk.nome)) + ' · ' + m.areas.length + ' de ' + pk.areas + (pk.areas === 1 ? ' área' : ' áreas') + '</p>' +
       '<div class="alist">' + m.areas.map(function (a) { var A = AREAS[a]; return '<div class="ai"><div class="ic" style="color:' + A.cor + '">' + esc(A.curto.charAt(0)) + '</div><div><b>' + esc(A.nome) + '</b><small>' + esc(A.desc) + '</small></div></div>'; }).join('') + '</div>' +
       (m.valido_ate ? '<p style="margin:6px 0 0">Acesso até <b>' + fmt(m.valido_ate) + '</b>' + (rest != null ? ' <span class="muted">(' + (rest >= 0 ? rest + ' dias' : 'vencido') + ')</span>' : '') + '</p>' : '') +
-      '<div class="acts"><a class="btn sm dark" href="#/areas" data-act="trocarAreas">Trocar áreas</a></div></div>';
+      '<div class="acts"><a class="btn sm dark" href="#/areas" data-act="trocarAreas">Trocar áreas</a></div></details></div>';
     h += '<div class="card"><h3>Teu momento fixo</h3><p class="small muted" style="margin:6px 0 12px">Escolhe um momento do teu dia pra fazer a missão, sempre o mesmo. Quem decide isso antes cumpre mais, porque não precisa pensar na hora.</p>' +
       '<div class="passos momentos">' + mom.map(function (x) { return '<button class="pst ' + (m.gatilho === x ? 'at' : '') + '" data-act="gatChip" data-t="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
       '<input class="inp" id="gat" maxlength="120" style="margin-top:12px" value="' + esc(m.gatilho || '') + '" placeholder="Ou escreve o teu. Ex.: depois do treino"><button class="btn sm" style="margin-top:10px" data-act="gatilho">Salvar</button></div>';

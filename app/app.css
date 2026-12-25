@@ -368,3 +368,21 @@ nav.nav a.on svg{animation:navPop .45s ease}
 .cvadm .inp{flex:1;min-width:180px}
 
 .card.chama{border-color:var(--red2);background:linear-gradient(180deg,rgba(224,48,32,.16),var(--card))}
+
+/* Perfil: um cartão só com foto, nome e dados */
+.card.hero.eu{display:block;text-align:left}
+.eu .euT{display:flex;align-items:center;gap:16px}
+.eu .hi{min-width:0;flex:1;text-align:left}
+.eu .hi h2,.eu .hi p{overflow-wrap:anywhere}
+.eu .fa{display:flex;gap:18px;margin-top:10px;justify-content:flex-start}
+.eu .lk{background:none;border:0;padding:4px 0;color:var(--muted);font:700 13px 'DM Sans',sans-serif;text-decoration:underline;cursor:pointer}
+.eu .euF{border-top:1px solid var(--line);margin-top:10px;padding-top:12px;display:flex;flex-direction:column;gap:10px}
+.eu .euL label{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.eu .euF .inp{width:100%;min-width:0;margin:0;padding-top:10px;padding-bottom:10px}
+.eu .euF .gens{margin:0}
+.eu .euF .gen{padding-top:10px;padding-bottom:10px}
+.eu .euA{margin-top:10px}
+.eu .euA summary{display:flex;align-items:center;justify-content:center;gap:8px;list-style:none;cursor:pointer;text-align:center}
+.eu .euA summary::-webkit-details-marker{display:none}
+.eu .euA summary::after{content:"›";font-size:18px;line-height:1;transform:rotate(90deg);transition:transform .2s}
+.eu .euA[open] summary::after{transform:rotate(-90deg)}
