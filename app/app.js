@@ -220,12 +220,12 @@
       '<a href="#/jornada" class="' + (on === 'jornada' ? 'on' : '') + '">' + icon('jornada') + 'Jornada</a>' +
       '<a href="#/perfil" class="' + (on === 'perfil' ? 'on' : '') + '">' + icon('perfil') + 'Perfil</a></div></nav>';
   }
-  function topo(dir) { return '<div class="top"><img src="../assets/logo.png" alt="MG"><div>' + (dir || '') + '</div></div>'; }
+  function topo(dir) { return '<div class="top"><img src="../assets/logo-mg.png" alt="MG"><div>' + (dir || '') + '</div></div>'; }
 
   /* ---------- login e bloqueio ---------- */
-  function telaCarregando() { render('<div class="center"><img class="logo" src="../assets/logo.png" alt="MG"><p class="sub">Carregando…</p></div>'); }
+  function telaCarregando() { render('<div class="center"><img class="logo" src="../assets/logo-mg.png" alt="MG"><p class="sub">Carregando…</p></div>'); }
   function telaLogin(msg) {
-    render('<div class="center"><img class="logo" src="../assets/logo.png" alt="MG">' +
+    render('<div class="center"><img class="logo" src="../assets/logo-mg.png" alt="MG">' +
       '<h1>Desafio MG</h1><p class="sub">90 dias pra virar quem tu decidiu ser.<br>Entra com teu código de acesso.</p>' +
       '<input class="inp code" data-in="codigo" id="cod" placeholder="XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" maxlength="9">' +
       '<div class="err" id="err">' + esc(msg || '') + '</div>' +
@@ -251,7 +251,7 @@
   function conviteDaUrl() { var x = /[?&]c=([A-Za-z0-9-]{6,9})(&|$)/.exec(location.search); return x ? x[1].toUpperCase() : ''; }
   function limparUrl() { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { } }
   function telaConvite(cod, msg) {
-    render('<div class="center"><img class="logo" src="../assets/logo.png" alt="MG">' +
+    render('<div class="center"><img class="logo" src="../assets/logo-mg.png" alt="MG">' +
       '<h1 style="font-size:28px">Tu ganhou 7 dias</h1><p class="sub">De graça no Desafio MG, com acompanhamento em 1 área que tu escolher.</p>' +
       '<label class="lb">Teu nome</label><input class="inp" id="cnm" maxlength="30" autocomplete="given-name" placeholder="Como tu te chama">' +
       '<label class="lb">Código de convite</label><input class="inp" id="ccv" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="MG-XXXXXX" value="' + esc(cod || '') + '">' +
@@ -276,7 +276,7 @@
     }).catch(function () { falhou('Sem conexão. Tenta de novo.'); });
   };
   function telaMeuCodigo(cod) {
-    render('<div class="center"><img class="logo" src="../assets/logo.png" alt="MG"><h1 style="font-size:28px">Guarda teu código</h1><p class="sub">É com ele que tu entra de novo, em outro celular ou depois de instalar o app. Tira um print.</p>' +
+    render('<div class="center"><img class="logo" src="../assets/logo-mg.png" alt="MG"><h1 style="font-size:28px">Guarda teu código</h1><p class="sub">É com ele que tu entra de novo, em outro celular ou depois de instalar o app. Tira um print.</p>' +
       '<div class="codebox">' + esc(cod) + '</div><button class="btn ghost block" data-act="convCopiar" data-c="' + esc(cod) + '">Copiar código</button>' +
       '<button class="btn block" data-act="comecar" data-c="' + esc(cod) + '" style="margin-top:12px">Já guardei, continuar</button></div>', 'nonav');
   }
@@ -286,7 +286,7 @@
     if (erro === 'vencido') { tit = 'Teu acesso venceu'; txt = 'Teus dados estão guardados. Renova com a gente no WhatsApp e tu continua de onde parou.'; }
     if (erro === 'sem_conexao') { tit = 'Sem conexão'; txt = 'Não consegui falar com o servidor. Confere a internet e tenta de novo.'; }
     if (erro === 'muitas_tentativas') { tit = 'Calma aí'; txt = 'Muitas tentativas seguidas. Espera uns minutos e tenta de novo.'; }
-    render('<div class="center"><img class="logo" src="../assets/logo.png" alt="MG"><h1>' + tit + '</h1><p class="sub">' + txt + '</p>' +
+    render('<div class="center"><img class="logo" src="../assets/logo-mg.png" alt="MG"><h1>' + tit + '</h1><p class="sub">' + txt + '</p>' +
       (erro === 'sem_conexao' ? '<button class="btn block" data-act="tentar">Tentar de novo</button>' : '<a class="btn block" href="' + waLink('Fala MG! Preciso falar sobre o meu acesso ao Desafio MG.') + '">Falar no WhatsApp</a>') +
       '<button class="btn ghost block" data-act="sair" style="margin-top:12px">Sair</button></div>', 'nonav');
   }
@@ -297,7 +297,7 @@
   function telaNome() {
     var m = S.data.membro, sug = String(m.apelido || m.nome || '').split(' ')[0];
     S.tmp = S.tmp || {}; S.tmp.gen = m.genero || null;
-    render('<div class="center"><img class="logo" src="../assets/logo.png" alt="MG"><h1 style="font-size:28px">Qual é o teu nome?</h1><p class="sub">É assim que o app vai te chamar todo dia.</p>' +
+    render('<div class="center"><img class="logo" src="../assets/logo-mg.png" alt="MG"><h1 style="font-size:28px">Qual é o teu nome?</h1><p class="sub">É assim que o app vai te chamar todo dia.</p>' +
       '<input class="inp" id="nm" maxlength="30" autocomplete="given-name" value="' + esc(sug) + '" placeholder="Teu nome">' +
       '<p class="sub" style="margin:18px 0 8px">Como tu prefere ser recebido?</p>' + genBotoes(S.tmp.gen) +
       '<div class="err" id="err" style="text-align:center"></div>' +
@@ -632,7 +632,7 @@
   function introSlides(modo) {
     var m = S.data.membro, hj = diaAtual(), sem = semanaDoDia(hj), S0 = SEMANAS[sem - 1], fase = FASES[S0.fase], nome = esc(primeiroNome()), sl = [], i;
     var tick = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-    var logo = '<img class="il" src="../assets/logo.png" alt="MG">';
+    var logo = '<img class="il" src="../assets/logo-mg.png" alt="MG">';
     if (modo === 'inicio') sl.push({ v: logo, t: 'Bora, ' + nome + '.', p: 'Tu escolheu: <b>' + esc(nomeAreas(m.areas)) + '</b>.<br>Agora são 90 dias, um de cada vez.' });
     if (modo === 'inicio' || sem === 1 || sem === 5 || sem === 9) {
       var bars = '', labs = '';
@@ -718,7 +718,7 @@
     var txt = S.tmp.introM === 'inicio' ? 'Dia ' + diaAtual() + ' de 90' : 'Semana ' + semanaDoDia(diaAtual());
     location.hash = '#/hoje'; route(); window.scrollTo(0, 0);
     o.classList.add('saindo'); o.classList.toggle('rapido', rapido);
-    o.innerHTML = rapido ? '' : '<div class="op"><div class="ring"></div><img class="lg" src="../assets/logo.png" alt="MG"><div class="dd">' + esc(txt) + '</div></div>';
+    o.innerHTML = rapido ? '' : '<div class="op"><div class="ring"></div><img class="lg" src="../assets/logo-mg.png" alt="MG"><div class="dd">' + esc(txt) + '</div></div>';
     var t1 = rapido ? 20 : 1500;
     setTimeout(function () { document.body.classList.add('entrando'); o.classList.add('fora'); }, t1);
     setTimeout(function () { o.remove(); document.body.classList.remove('entrando'); }, t1 + (rapido ? 450 : 950));
@@ -988,7 +988,7 @@
   function telaAdmin() {
     S.adm = ss('mg_adm');
     if (!S.adm) {
-      render('<div class="center"><img class="logo" src="../assets/logo.png" alt="MG"><h1 style="font-size:26px">Painel MG</h1><p class="sub">Só pra equipe. Digita a chave de administrador.</p>' +
+      render('<div class="center"><img class="logo" src="../assets/logo-mg.png" alt="MG"><h1 style="font-size:26px">Painel MG</h1><p class="sub">Só pra equipe. Digita a chave de administrador.</p>' +
         '<input class="inp" id="chv" type="password" autocomplete="off" placeholder="Chave de administrador"><div class="err" id="err"></div><button class="btn block" data-act="admEntrar" style="margin-top:8px">Entrar</button></div>', 'nonav');
       return;
     }

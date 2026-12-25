@@ -490,3 +490,6 @@ nav.nav a.on svg{animation:navPop .45s ease}
 @media (max-height:660px){.cena{padding-top:18px}.anel{width:96px;height:96px;margin-bottom:16px}.e-fechado .anel{width:72px;height:72px}.palco .btn.block{margin-top:20px}.e-fechado .frase{font-size:25px;margin-top:18px}
   .fala{margin-bottom:18px;font-size:20px}.fala::before{margin-bottom:10px}.mis.solo .body{padding:19px 20px 17px}.mis.solo .tag{margin-bottom:10px}.mis.solo h3{font-size:24px}.mis.solo .chk{padding:12px 20px}}
 @media (prefers-reduced-motion:reduce){.palco.anima .anel *,.e-fechado.anima>*,.depois.novo,.humor .pop i{animation:none!important}}
+
+/* logo oficial em destaque */
+.top img,.center img.logo,.intro img.il,.intro .op .lg{filter:drop-shadow(0 0 14px rgba(255,45,30,.5)) drop-shadow(0 0 3px rgba(255,255,255,.3))}

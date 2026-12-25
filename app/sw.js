@@ -1,7 +1,7 @@
 /* Service worker: rede primeiro, sempre revalidando com o servidor (nunca usa cópia velha do navegador) e cache só como reserva sem internet. */
-var V = 'mg-v16';
+var V = 'mg-v17';
 var SHELL = ['./', 'index.html', 'app.css', 'app.js', 'content.js', 'config.js', 'manifest.webmanifest', 'icon-192.png',
-  '../assets/mg.css', '../assets/logo.png',
+  '../assets/mg.css', '../assets/logo-mg.png',
   '../assets/fonts/montserrat-900.woff', '../assets/fonts/montserrat-700.woff', '../assets/fonts/dmsans-400.woff', '../assets/fonts/dmsans-700.woff',
   '../assets/fonts/crimson-400.woff', '../assets/fonts/crimson-400i.woff', '../assets/fonts/crimson-600.woff'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(V).then(function (c) { return c.addAll(SHELL.map(function (u) { return new Request(u, { cache: 'reload' }); })); }).then(function () { return self.skipWaiting(); })); });
