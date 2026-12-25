@@ -423,6 +423,11 @@
     if (!eHoje) h += '<div class="card" style="border-color:#4a4a52">Tu tá revendo o <b>dia ' + d + '</b>. Pode ajustar o que marcou. <a href="#/resumo/' + d + '">Ver resumo</a> · <a href="#/hoje">Voltar pra hoje</a></div>';
     else if (mc.tipo === 'retomada' && (!solo || !nFeitas)) h += '<div class="card comp retomada"><div class="who">Modo retomada</div><p>' + esc(mc.t) + '</p></div>';
     var abrir = eHoje && mc && mc.tipo === 'retomada';
+    if (eHoje && m.teste && !ls('mg_chamei_' + S.code)) {
+      var zap = 'Fala MG! Aqui é ' + m.nome + '. Tô na semana grátis do Desafio MG' + (m.quem ? ', vim pelo convite de ' + m.quem : '') + '. Quero começar o meu acompanhamento.';
+      h += '<div class="card chama"><h3>Chama a gente pra começar teu acompanhamento</h3><p class="small muted" style="margin:6px 0 12px">Ele faz parte dos teus 7 dias grátis. A mensagem já vai pronta.</p>' +
+        '<a class="btn block" data-act="chamei" target="_blank" rel="noopener" href="' + waLink(zap) + '">Chamar no WhatsApp</a></div>';
+    }
     /* missões */
     if (tipo === 'revisao') {
       var rv = revisaoDe(sem) || {};
@@ -503,6 +508,7 @@
   };
   ACTS.foco = function (t) { S.tmp.foco = t.getAttribute('data-k'); S.tmp.anim = 'dn'; telaDia(0); window.scrollTo(0, 0); };
   ACTS.focoVoltar = function () { S.tmp.foco = null; S.tmp.anim = 'dp'; telaDia(0); window.scrollTo(0, 0); };
+  ACTS.chamei = function () { ls('mg_chamei_' + S.code, '1'); setTimeout(route, 600); };
   function telaDiaRefresh(d) { var y = window.scrollY, n = $('#nota'); var v = n ? n.value : null; telaDia(d === diaAtual() ? 0 : d); if (v != null && $('#nota')) $('#nota').value = v; window.scrollTo(0, y); }
   ACTS.humor = function (t) { var d = +t.getAttribute('data-d'), v = +t.getAttribute('data-v'), c = getCi(d); setCi(d, { humor: c && c.humor === v ? null : v }); if (!(c && c.humor === v)) { S.tmp.popH = true; tic([12, 30, 12]); } enfileirar(d); telaDiaRefresh(d); };
   ACTS.gatChip = function (t) { var i = $('#gat'); if (i) i.value = t.getAttribute('data-t'); var bs = document.querySelectorAll('.momentos .pst'); for (var k = 0; k < bs.length; k++) bs[k].classList.toggle('at', bs[k] === t); };

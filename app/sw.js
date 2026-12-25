@@ -1,5 +1,5 @@
 /* Service worker: rede primeiro, sempre revalidando com o servidor (nunca usa cópia velha do navegador) e cache só como reserva sem internet. */
-var V = 'mg-v12';
+var V = 'mg-v13';
 var SHELL = ['./', 'index.html', 'app.css', 'app.js', 'content.js', 'config.js', 'manifest.webmanifest', 'icon-192.png',
   '../assets/mg.css', '../assets/logo.png',
   '../assets/fonts/montserrat-900.woff', '../assets/fonts/montserrat-700.woff', '../assets/fonts/dmsans-400.woff', '../assets/fonts/dmsans-700.woff',

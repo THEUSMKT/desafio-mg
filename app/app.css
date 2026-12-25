@@ -366,3 +366,5 @@ nav.nav a.on svg{animation:navPop .45s ease}
 .cvl em.no{opacity:.8}
 .cvadm{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .cvadm .inp{flex:1;min-width:180px}
+
+.card.chama{border-color:var(--red2);background:linear-gradient(180deg,rgba(224,48,32,.16),var(--card))}
