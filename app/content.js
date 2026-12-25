@@ -101,7 +101,7 @@ var LISTAS = {
     ['Elogio de verdade', 'Faz um elogio específico e verdadeiro a alguém.'],
     ['Ensina o que sabe', 'Explica pra alguém uma coisa que tu aprendeu nesses dias. Ensinar fixa.'],
 
-    ['Meta maior', 'Aumenta 20% a tua missão principal da semana. Pouco, mas mais que antes.'],
+    ['Meta maior', 'Escolhe o hábito que mais importa pra ti e faz um pouco além hoje. Ex.: 30 minutos de foco em vez de 25.'],
     ['Habilidade nova', 'Dedica 30 minutos a aprender algo que te leva mais perto do teu objetivo.'],
     ['Feedback honesto', 'Pede a alguém uma crítica sincera sobre o teu progresso.'],
     ['Corta o supérfluo', 'Escolhe uma coisa da tua rotina que não ajuda mais e elimina.'],
@@ -118,7 +118,7 @@ var LISTAS = {
     ['Escolhe o que fica', 'Marca quais hábitos tu vai manter depois do desafio e por quê.'],
     ['Próxima meta', 'Escreve a meta dos próximos 90 dias, com número e data.'],
     ['Quem te cobra', 'Escolhe quem vai te cobrar a próxima meta. Combina como.'],
-    ['Rotina sem app', 'Planeja como tu vai acompanhar teu progresso sem depender de ninguém.'],
+    ['Rotina sem app', 'Escolhe como tu vai acompanhar teu progresso sem o app: caderno, calendário ou nota no celular.'],
     ['Agradece de novo', 'Agradece a 3 pessoas que te ajudaram nesses 3 meses.']
   ],
 
@@ -128,7 +128,7 @@ var LISTAS = {
     ['Gasto invisível', 'Procura 1 gasto pequeno que se repete (app, delivery, assinatura) e anota quanto vira no mês.'],
     ['Meta de 90 dias', 'Escolhe 1 meta de dinheiro pra 90 dias (juntar, ganhar ou quitar) com valor e data.'],
     ['Registra o dia', 'Anota todos os gastos de hoje, até os pequenos. Hoje começa teu registro.'],
-    ['Cancela uma', 'Cancela uma assinatura ou cobrança que tu não usa mais.'],
+    ['Cancela uma', 'Cancela uma assinatura que tu não usa. Se não tem nenhuma, escolhe um gasto repetido pra pausar essa semana.'],
 
     ['Dia de olhar', 'Reserva 15 minutos pra olhar teu registro da semana. Marca o que foi vontade e o que foi necessidade.'],
     ['Regra das 24 horas', 'Antes de comprar algo que não é essencial, espera 24 horas. Se ainda quiser, compra.'],
@@ -140,9 +140,9 @@ var LISTAS = {
     ['Corte de 10%', 'Escolhe 1 categoria de gasto e reduz 10% nela esta semana.'],
     ['Troca inteligente', 'Troca 1 gasto recorrente por uma opção mais barata que tu já conhece.'],
     ['Revisa pendências', 'Se deve algo a alguém, anota valor e data pra resolver. Se não deve, confere se as contas do mês estão em dia.'],
-    ['Preço em horas', 'Calcula quantas horas de trabalho um gasto do mês te custou. Decide se valeu.'],
+    ['Preço em horas', 'Calcula quantas horas de trabalho um gasto do mês custou (se não trabalha, quanto tempo leva pra juntar). Valeu?'],
     ['Compara antes', 'Pesquisa 3 preços antes de uma compra que tu já ia fazer.'],
-    ['Guardar no automático', 'Programa uma transferência automática pequena pra tua reserva, num valor que não dói.'],
+    ['Guardar no automático', 'Programa uma transferência pequena pra tua reserva. Se não tem conta, escolhe um dia fixo e um lugar pra guardar.'],
 
     ['Fecha o mês', 'Soma entradas, saídas e quanto sobrou ou faltou. Anota numa linha: o que aprendi.'],
     ['Reserva em números', 'Anota quanto tu tem de reserva hoje e quantos dias de gastos isso cobre.'],
@@ -191,7 +191,7 @@ var LISTAS = {
     ['Pergunta o que dói', 'Pergunta a um possível cliente: qual teu maior problema nisso?'],
     ['Preço justo', 'Define quanto tu cobra e por quê. Escreve a conta, não o chute.'],
     ['Retorno pós-entrega', 'Pede feedback de quem tu atendeu ou ajudou.'],
-    ['Pede depoimento', 'Se alguém ficou satisfeito, pede uma frase sobre teu trabalho, com autorização pra usar.'],
+    ['Pede depoimento', 'Pede a quem já viu teu trabalho uma frase sobre ele, com autorização pra usar.'],
 
     ['Meta de renda', 'Define o próximo valor mensal que tu quer ganhar e o que precisa mudar pra chegar lá.'],
     ['Estudo de 30 minutos', 'Estuda algo ligado à tua profissão ou negócio por 30 minutos.'],
@@ -215,7 +215,7 @@ var LISTAS = {
   ],
 
   corpo: [
-    ['Caminhada de 15', 'Caminha 15 minutos num ritmo em que dê pra conversar. Só isso.'],
+    ['Caminhada de 15', 'Caminha 15 minutos num ritmo em que dê pra conversar. No fim, anota como tá tua energia e teu sono, pra comparar depois.'],
     ['Água ao acordar', 'Bebe um copo de água logo que levantar e outro antes do almoço.'],
     ['Hora de dormir', 'Escolhe um horário de dormir realista e cumpre hoje.'],
     ['Alonga 5 minutos', 'Alonga pescoço, ombros, costas e pernas por 5 minutos, sem forçar.'],
@@ -287,9 +287,9 @@ var LISTAS = {
 
     ['Meta maior', 'Aumenta de leve teu treino: mais 5 minutos ou mais 1 série.'],
     ['Aprende a técnica', 'Assiste 15 minutos de um vídeo de técnica de um exercício que tu faz.'],
-    ['Compara com o dia 1', 'Repete o mesmo teste que tu fez antes (caminhada ou repetições) e vê a diferença.'],
+    ['Compara a medida', 'Repete a medida que tu anotou semanas atrás (distância, repetições ou tempo) e vê a diferença.'],
     ['Troca um hábito', 'Troca um hábito ruim de alimentação por um melhor, sem radicalizar.'],
-    ['Desafio do dia', 'Faz um treino diferente: subida, tiro leve ou circuito curto.'],
+    ['Desafio do dia', 'Faz um treino diferente no teu nível: subida, corrida curta ou circuito. Sentiu dor, para.'],
     ['Planeja a semana', 'Marca na agenda os dias e horas de treino da próxima semana.'],
 
     ['Lista de vitórias', 'Escreve o que mudou no corpo, no sono e na energia desde o dia 1.'],
@@ -301,7 +301,7 @@ var LISTAS = {
 
     ['Escolhe o essencial', 'Escolhe os 3 hábitos de corpo que tu vai manter.'],
     ['Meta dos próximos 90', 'Define uma meta de corpo pros próximos 90 dias, com número.'],
-    ['Check-up', 'Marca uma consulta de rotina ou uma avaliação com profissional, se ainda não fez.'],
+    ['Check-up', 'Se faz tempo que tu não faz um check-up, combina uma consulta (se for menor, fala com teu responsável).'],
     ['Semana ideal', 'Escreve tua semana ideal de movimento, sono e comida.'],
     ['Agradece ao teu corpo', 'Escreve 3 coisas que teu corpo faz por ti todo dia.']
   ]
@@ -441,3 +441,80 @@ function missaoDoDia(area, dia) {
   var m = LISTAS[area][i];
   return { titulo: m[0], texto: m[1], tipo: 'missao' };
 }
+
+/* Segunda tarefa do dia pra quem tem só 1 área: hábitos de apoio, em rodízio de 14. A chave é a área + '2' (ex.: 'fe2'). */
+var SEGUNDAS = {
+  fe: [
+    ['Ora antes do celular', 'Ao acordar, ora 2 minutos antes de abrir qualquer rede.'],
+    ['Três gratidões', 'Anota 3 coisas de hoje pelas quais tu agradece a Deus.'],
+    ['Uma atitude', 'Escolhe 1 atitude do que tu leu e coloca em prática até a noite.'],
+    ['Ora por alguém', 'Escolhe uma pessoa, ora por ela pelo nome e pergunta como ela tá.'],
+    ['Louvor sem pressa', 'Ouve um louvor inteiro sem fazer outra coisa junto.'],
+    ['Perdão na prática', 'Pensa se tem alguém que tu precisa perdoar ou pedir desculpa. Dá o primeiro passo se for seguro.'],
+    ['Serve alguém', 'Faz um favor em casa ou fora sem ninguém pedir.'],
+    ['Guarda uma frase', 'Anota uma frase curta do que leu e relê 3 vezes no dia.'],
+    ['Palavra boa', 'Hoje, segura uma reclamação e troca por uma palavra que ajude.'],
+    ['Entrega o dia', 'Antes de dormir, conta pra Deus como foi o dia, do teu jeito.'],
+    ['Lembra do que ele fez', 'Escreve um momento em que tu viu Deus te ajudando.'],
+    ['Comunidade', 'Fala com alguém da igreja ou combina de ir no próximo encontro.'],
+    ['Pausa com Deus', 'No meio do dia, para 3 minutos e ora pelo que tá te preocupando.'],
+    ['Compartilha', 'Conta pra um amigo algo que tu aprendeu na leitura.']
+  ],
+  mente: [
+    ['Água e respiro', 'Bebe um copo de água e respira fundo 5 vezes antes de começar o dia.'],
+    ['10 sem tela', 'Fica 10 minutos sem tela nenhuma, só pensando ou caminhando.'],
+    ['Ordem em 5', 'Arruma por 5 minutos uma coisa bagunçada: mesa, mochila ou galeria.'],
+    ['Leitura curta', 'Lê 5 páginas de um livro ou um texto que te ensine algo.'],
+    ['Três prioridades', 'Confere as prioridades do dia e risca a que já fez.'],
+    ['Uma coisa adiada', 'Resolve algo de menos de 5 minutos que tu vem empurrando.'],
+    ['Sem feed na refeição', 'Faz uma refeição inteira sem celular.'],
+    ['Nota do dia', 'Escreve 2 linhas: o que foi bem e o que dá pra melhorar.'],
+    ['Primeira hora leve', 'Passa os primeiros 20 minutos do dia sem rede social.'],
+    ['Uma conversa', 'Conversa 10 minutos com alguém olhando pra pessoa, sem celular.'],
+    ['Mochila de amanhã', 'Deixa pronto o que tu vai usar amanhã de manhã.'],
+    ['Aprende uma', 'Aprende uma coisa nova e anota em uma frase.'],
+    ['Alonga a cabeça', 'Faz uma pausa de 5 minutos entre duas tarefas, sem tela.'],
+    ['Fecha o dia', 'Larga o celular 20 minutos antes de dormir.']
+  ],
+  dinheiro: [
+    ['Gastos de hoje', 'Anota o que tu gastou hoje. Se não gastou nada, anota zero.'],
+    ['Olha o saldo', 'Confere quanto tu tem agora e compara com o que achava que tinha.'],
+    ['Antes de comprar', 'Na próxima vontade de comprar, escreve se é precisa ou só quer.'],
+    ['Uma ideia de renda', 'Anota uma ideia de como ganhar um dinheiro com algo que tu sabe.'],
+    ['Cuida do que tem', 'Organiza ou conserta uma coisa tua pra não precisar comprar outra.'],
+    ['Estudo de 10', 'Estuda 10 minutos sobre dinheiro ou sobre a tua profissão.'],
+    ['Limpa as ofertas', 'Sai de 1 lista de promoção ou deixa de seguir 1 perfil que te faz gastar.'],
+    ['Lembra a meta', 'Escreve tua meta de dinheiro num lugar que tu vê todo dia.'],
+    ['Venda parada', 'Separa algo que tu não usa e pensa se dá pra vender ou doar (se for menor, combina com teu responsável).'],
+    ['Leva de casa', 'Leva água ou lanche de casa em vez de comprar na rua.'],
+    ['Semana que vem', 'Anota um gasto que vem por aí e como tu vai pagar.'],
+    ['Melhora o trabalho', 'Treina por 15 minutos uma habilidade que pode virar renda.'],
+    ['Contato útil', 'Manda uma mensagem pra alguém que pode te ensinar ou te indicar.'],
+    ['Revisa o dia', 'Olha o gasto de hoje e escolhe 1 que dava pra evitar amanhã.']
+  ],
+  corpo: [
+    ['Água no dia', 'Deixa uma garrafa por perto e toma água ao longo do dia.'],
+    ['Alonga rápido', 'Alonga 3 minutos ao levantar ou antes de dormir.'],
+    ['Fruta do dia', 'Come uma fruta hoje.'],
+    ['Levanta e anda', 'Depois de um tempo sentado, caminha 5 minutos.'],
+    ['Postura', 'Ajusta a altura da tela e senta direito no teu próximo estudo ou trabalho.'],
+    ['Luz e ar', 'Fica 5 minutos ao ar livre.'],
+    ['Devagar na mesa', 'Faz uma refeição mastigando com calma.'],
+    ['Sono anotado', 'Anota que horas tu dormiu e acordou.'],
+    ['Escada', 'Quando der, vai de escada ou a pé.'],
+    ['Respira', 'Faz 2 minutos de respiração lenta quando o dia apertar.'],
+    ['Mais um verde', 'Coloca um vegetal no almoço ou na janta.'],
+    ['Olhos descansam', 'Descansa os olhos da tela por 2 minutos, olhando longe.'],
+    ['Roupa pronta', 'Deixa separada a roupa de se mexer amanhã.'],
+    ['Como tá o corpo', 'Para 1 minuto e anota tua energia de 1 a 5.']
+  ]
+};
+function areaDe(k) { return String(k).replace(/2$/, ''); }
+function tarefasDe(areas) { return areas.length === 1 ? [areas[0], areas[0] + '2'] : areas.slice(); }
+var missaoBase = missaoDoDia;
+missaoDoDia = function (k, dia) {
+  var m = missaoBase(areaDe(k), dia);
+  if (m.tipo !== 'missao' || k === areaDe(k)) return m;
+  var x = SEGUNDAS[areaDe(k)][indiceMissao(dia) % 14];
+  return { titulo: x[0], texto: x[1], tipo: 'missao' };
+};
