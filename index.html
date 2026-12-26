@@ -81,6 +81,25 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{o
   .hx h1{margin-bottom:12px}.hx .btn{min-height:52px;padding-top:12px;padding-bottom:12px}.hx .pular{margin-top:1px;padding:6px 12px}.hx-tx{padding-bottom:calc(5px + env(safe-area-inset-bottom))}
 }
 
+/* ===== identificação, escolha da área e caminho ===== */
+.tua{padding-top:72px;padding-bottom:64px}
+.tua h2{max-width:11em}
+.areas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 0 0}
+.areas button{min-height:56px;font:inherit;font-weight:700;font-size:17px;color:#e3e6ec;background:#15171a;border:1.5px solid #3a3e46;border-radius:0;cursor:pointer;transition:background .25s,border-color .25s,box-shadow .25s}
+.areas button[aria-pressed="true"]{color:#fff;border-color:var(--red2);background:linear-gradient(170deg,#54110b,#1d0706 75%);box-shadow:0 0 18px rgba(var(--neon),.55)}
+.ex{margin-top:14px;padding:16px 18px 18px;background:#eef0f4;color:#14151a;border-radius:14px;box-shadow:0 0 0 1.5px rgba(var(--neon),.9),0 0 24px rgba(var(--neon),.35)}
+.ex small{display:block;font-size:12.5px;font-weight:700;color:#b90f08;margin-bottom:5px}
+.ex b{display:block;font-family:'Crimson Text',Georgia,serif;font-size:24px;line-height:1.15}
+.ex span{display:block;margin-top:6px;font-size:15.5px;line-height:1.4;color:#3c414b}
+.cam{list-style:none;margin:34px 0 0;padding:0}
+.cam li{position:relative;display:flex;gap:16px;padding:0 0 22px}
+.cam li:last-child{padding-bottom:0}
+.cam li:not(:last-child)::before{content:"";position:absolute;left:33px;top:30px;bottom:2px;width:2px;background:linear-gradient(var(--red2),#4a1410)}
+.cam b{flex:none;width:68px;height:28px;display:grid;place-items:center;font-family:'Montserrat',sans-serif;font-weight:900;font-size:13px;text-transform:uppercase;color:#fff;background:var(--reddark);transform:skewX(-12deg);box-shadow:0 0 14px rgba(var(--neon),.6)}
+.cam p{margin:3px 0 0;font-size:16px;line-height:1.4;color:#d6d8de}
+.porta .calma{margin:16px 0 0;font-size:14.5px;color:#fff;text-shadow:0 1px 8px #000,0 0 3px #000}
+.qres .dia{color:#ffd9d3;font-size:14px}
+.qwhy{text-align:center;margin:16px 0 0;color:#c4c7cf;font-size:15px}
 /* ===== como funciona ===== */
 .como{padding-bottom:70px}
 .como h2{max-width:9em}
@@ -324,10 +343,30 @@ footer p{max-width:560px;margin:0 auto 10px;text-wrap:balance}
   <div class="hx-tx">
     <div class="hx-cena" aria-hidden="true"><span class="hx-fala" id="hx-fala">Agora vai.</span><span class="hx-dia">Dia <b id="hx-dia"><i>0</i><i>1</i></b></span></div>
     <h1><span class="q1">Daqui a 90 dias,</span> <span class="q2">outra pessoa</span> <span class="q3">ou outra desculpa?</span></h1>
-    <a class="btn" id="cta-hero" href="#como">Descobrir o acompanhamento</a>
+    <a class="btn" id="cta-hero" href="#tua">Descobrir o acompanhamento</a>
     <a class="pular" href="#entrar">Já sei, quero entrar</a>
   </div>
 </header>
+
+<section class="sec tua" id="tua">
+  <i class="fio"></i>
+  <div class="in">
+    <h2>Quantas vezes tu já começou e parou?</h2>
+    <p class="lead">Dessa vez, escolhe por onde começar.</p>
+    <div class="areas" id="areas" role="group" aria-label="Escolhe uma área">
+      <button type="button" aria-pressed="true" data-a="Fé" data-t="Provérbios 1" data-x="Lê Provérbios 1. Escreve a frase que mais te pegou.">Fé</button>
+      <button type="button" aria-pressed="false" data-a="Mente" data-t="Escolhe tua prioridade" data-x="Escreve a 1 coisa que mais quer mudar em 90 dias e por quê. Três linhas bastam.">Mente</button>
+      <button type="button" aria-pressed="false" data-a="Dinheiro" data-t="Anota o que entrou" data-x="Escreve quanto dinheiro entrou nos últimos 30 dias, de qualquer fonte. O primeiro passo é enxergar.">Dinheiro</button>
+      <button type="button" aria-pressed="false" data-a="Corpo" data-t="Caminhada de 15" data-x="Caminha 15 minutos num ritmo em que dê pra conversar. No fim, anota como tá tua energia.">Corpo</button>
+    </div>
+    <div class="ex" aria-live="polite"><small>Tua missão do dia 1</small><b id="ex-t">Provérbios 1</b><span id="ex-x">Lê Provérbios 1. Escreve a frase que mais te pegou.</span></div>
+    <ol class="cam">
+      <li><b>Dia 1</b><p>Começa pequeno e define teu momento fixo.</p></li>
+      <li><b>Dia 30</b><p>Segue fazendo, mesmo no dia sem graça.</p></li>
+      <li><b>Dia 90</b><p>Escreve uma carta pra ti e decide o que fica.</p></li>
+    </ol>
+  </div>
+</section>
 
 <section class="sec como" id="como">
   <i class="fio"></i>
@@ -419,8 +458,9 @@ footer p{max-width:560px;margin:0 auto 10px;text-wrap:balance}
   <div class="in">
     <h2>Nem todo mundo entra.</h2>
     <div class="pe">
-      <p class="lead">4 perguntas dizem se o teu acesso é liberado.</p>
+      <p class="lead">São 4 perguntas porque a gente acompanha cada um no WhatsApp.</p>
       <button class="btn abrir" id="abrir" type="button"><i></i>Descobrir se eu entro</button>
+      <p class="calma">Sem tempo? Todo dia tem uma versão mínima.</p>
     </div>
   </div>
 </section>
@@ -509,6 +549,11 @@ footer p{max-width:560px;margin:0 auto 10px;text-wrap:balance}
     if('IntersectionObserver' in window && !calmo){ var t=$('trilho'), o=new IntersectionObserver(function(es){ if(es[0].isIntersecting){ o.disconnect(); if(!mexeu) t.classList.add('dica'); } },{threshold:.55}); o.observe(t); }
   })();
 
+  /* Escolha da área: mostra a missão do dia 1 e leva a escolha pro WhatsApp */
+  var area='';
+  var ab=[].slice.call($('areas').children);
+  ab.forEach(function(b){ b.onclick=function(){ area=b.getAttribute('data-a'); ab.forEach(function(o){ o.setAttribute('aria-pressed',o===b); }); $('ex-t').textContent=b.getAttribute('data-t'); $('ex-x').textContent=b.getAttribute('data-x'); ev('AreaEscolhida',true); }; });
+
   /* Formulário: abre por qualquer botão que aponta pra #entrar, fecha no X, no Esc e no voltar do celular */
   var fx=$('fx'), px=$('fx-p'), box=$('qz'), fora=[$('pagina'),$('rodape'),st], antes=null, empurrou=false, tm=[];
   function depois(ms,fn){ if(calmo) fn(); else tm.push(setTimeout(fn,ms)); }
@@ -594,11 +639,14 @@ footer p{max-width:560px;margin:0 auto 10px;text-wrap:balance}
       if(n===2) res.appendChild(el('small',null,'Melhor custo por área'));
       res.appendChild(el('b',null,'R$ '+p.preco+'/mês'));
       res.appendChild(el('span',null, n===1?'1 área, com a gente junto.':'Até 3 áreas, com a gente junto.'));
+      res.appendChild(el('span','dia','Cerca de R$ '+(parseFloat(p.preco.replace(',','.'))/30).toFixed(2).replace('.',',')+' por dia'));
       var msg=['Fala MG! Fui aprovado no Desafio MG.','Nome: '+R.nome,'Mudança: '+R.mudar,'Compromisso: '+R.compromisso,'10 min por dia: '+R.tempo,'Pacote: '+p.nome+' (R$ '+p.preco+'/mês)'];
+      if(area) msg.push('Área que quero começar: '+area);
       if(cv) msg.push('Vim pelo convite '+cv+'.');
       var a=el('a','btn'+(n===2?'':' ghost'),'Quero esse'); a.href='https://wa.me/'+C.WA+'?text='+encodeURIComponent(msg.join('\n')); a.target='_blank'; a.rel='noopener';
       a.onclick=function(){ ev('Lead'); }; res.appendChild(a); box.appendChild(res);
     });
+    box.appendChild(el('p','qwhy','É mensal porque tem a gente te acompanhando.'));
     box.appendChild(refazer());
   }
   draw();
