@@ -31,7 +31,7 @@
   },500);
   w.addEventListener('error',sai);
   h.classList.add('abrindo');
-  d.addEventListener('DOMContentLoaded',function(){if(G.fim)return;var s=d.createElement('script');s.src='assets/intro.js?v=3';s.onerror=sai;d.body.appendChild(s)});
+  d.addEventListener('DOMContentLoaded',function(){if(G.fim)return;var s=d.createElement('script');s.src='assets/intro.js?v=4';s.onerror=sai;d.body.appendChild(s)});
 })(document,window);
 </script>
 <link rel="icon" type="image/png" href="app/icon-192.png">
@@ -221,7 +221,10 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{o
 .dupla img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:14px;box-shadow:0 0 0 1.5px rgba(var(--neon),.85),0 0 22px rgba(var(--neon),.35)}
 .dupla b{display:block;margin-top:12px;font-family:'Montserrat',sans-serif;font-weight:900;font-size:18px;color:#fff}
 .dupla span{display:block;margin-top:4px;font-size:14.5px;line-height:1.4;color:#c4c7cf}
-.quem .nos{margin:22px 0 0;max-width:560px;font-size:16.5px;line-height:1.5;color:#d6d8de}
+.quem .idade{margin:8px 0 0;font-size:16.5px;color:#c4c7cf}
+.quem .topicos{list-style:none;margin:24px 0 0;padding:0;max-width:560px}
+.quem .topicos li{position:relative;padding-left:20px;margin-top:10px;font-size:16px;line-height:1.4;color:#d6d8de}
+.quem .topicos li::before{content:"";position:absolute;left:0;top:.45em;width:8px;height:8px;transform:rotate(45deg);background:rgb(var(--neon));box-shadow:0 0 10px rgba(var(--neon),.9)}
 /* ===== a porta ===== */
 .porta{position:relative;overflow:hidden;isolation:isolate;min-height:600px;min-height:min(86svh,660px);display:flex;flex-direction:column;padding:62px 20px 58px;background:radial-gradient(70% 50% at 50% 50%,#ff5a45,#c20c05 45%,#2a0503 100%)}
 .chapa{position:absolute;inset:0 -20%;z-index:-1;transition:transform .62s cubic-bezier(.7,0,.25,1)}
@@ -536,12 +539,17 @@ html.abrindo .hx .lg-b{animation:none;opacity:0}
   <i class="fio"></i>
   <div class="in">
     <h2>Quem tá contigo.</h2>
+    <p class="idade">Dois caras de 18 anos.</p>
     <div class="dupla">
-      <figure><img src="assets/matheus.webp" alt="Matheus, de camiseta preta e óculos escuros" width="600" height="750" loading="lazy"><figcaption><b>Matheus, 18</b><span>Saiu dos 55 pra 73&nbsp;kg indo na academia.</span></figcaption></figure>
-      <figure><img src="assets/gabriel.webp" alt="Gabriel, sentado, de camisa polo clara e óculos" width="600" height="750" loading="lazy"><figcaption><b>Gabriel, 18</b><span>Corre há um ano e meio. Faz mais de 18&nbsp;km.</span></figcaption></figure>
+      <figure><img src="assets/matheus.webp" alt="Matheus, de camiseta preta e óculos escuros" width="600" height="750" loading="lazy"><figcaption><b>Matheus</b><span>Saiu dos 55 pra 73&nbsp;kg indo na academia.</span></figcaption></figure>
+      <figure><img src="assets/gabriel.webp" alt="Gabriel, sentado, de camisa polo clara e óculos" width="600" height="750" loading="lazy"><figcaption><b>Gabriel</b><span>Corre há um ano e meio. Faz mais de 18&nbsp;km.</span></figcaption></figure>
     </div>
-    <p class="nos">Somos cristãos e colocamos a Palavra em prática. No lugar da festa, é corrida, treino ou um projeto novo. Estudamos todo dia e estamos preparando nosso próprio negócio pra 2027.</p>
-    <p class="nos">Queremos te ajudar a melhorar também, com amor e respeito.</p>
+    <ul class="topicos">
+      <li>Foco em se aproximar de Deus</li>
+      <li>Foco em exercitar a mente e o corpo</li>
+      <li>Foco em influenciar os outros a evoluírem, com amor e respeito, à luz da Bíblia</li>
+      <li>Planejando ter o próprio negócio em 2027</li>
+    </ul>
   </div>
 </section>
 

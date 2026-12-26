@@ -22,7 +22,7 @@
   var calmo=!!(W.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   /* ---------- tempo (segundos) ---------- */
-  var K={curva:.42,cont:1.15,noventa:2.2,s1:7.3,b2:7.75,s2:12.2,b3:12.35,s3:15.95,b4:16.12,corte:19.7,abre:19.97,fim:21.05};
+  var K={curva:.42,cont:1.15,noventa:2.2,s1:7.3,b2:7.75,s2:14.05,b3:14.2,s3:19.6,b4:19.77,corte:25.97,abre:26.24,fim:27.32};
   var FX=1.4;
   var SAI=[K.s1,K.s2,K.s3,K.corte], CENA=[0,K.b2,K.b3,K.b4,K.corte];
 
@@ -222,7 +222,7 @@
     var i,j,e,g,u,k,ab=0,fl=0,vg=.75,sh=0,TT=t;
     usado=null;fN=0;cam=[0,0,0,0];foco=[Math.sin(t*.9)*vw*.35,vh*.28+Math.cos(t*.7)*60,1];
     /* pancadas balançam a câmera */
-    [[K.noventa,5],[K.b3+.12,6],[K.b3+.42,6],[K.b3+.72,6],[K.b3+1.02,7],[K.b4+.88,5],[K.corte+.1,9],[K.abre,7]].forEach(function(q){var d=t-q[0];if(d>0&&d<.5)sh+=q[1]*Math.exp(-d*9)*Math.sin(d*62)});
+    [[K.noventa,5],[K.b3+.12,6],[K.b3+.62,6],[K.b3+1.12,6],[K.b3+1.62,7],[K.b4+1.37,5],[K.corte+.1,9],[K.abre,7]].forEach(function(q){var d=t-q[0];if(d>0&&d<.5)sh+=q[1]*Math.exp(-d*9)*Math.sin(d*62)});
     cam[0]+=sh*.6;cam[1]+=sh;
     gl.bindFramebuffer(gl.FRAMEBUFFER,alvo.c.f);gl.viewport(0,0,alvo.c.w,alvo.c.h);gl.clearColor(0,0,0,t<K.abre?1:0);gl.clear(gl.COLOR_BUFFER_BIT);
     gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.enableVertexAttribArray(0);
@@ -262,7 +262,7 @@
     /* ===== 2. o app, com um anel atrás ===== */
     var fa=chega(K.b2+.1,1.0,t), fs=parte(K.s2,.36,t);
     if(t>K.b2-.3&&t<K.b3+.5){
-      u=vaivem(K.s1,K.s1+1.35,t);var yF=vh/2-L.fy, Rf=Math.min(L.fh*.47,vw*.49), feito=K.b2+1.95;
+      u=vaivem(K.s1,K.s1+1.35,t);var yF=vh/2-L.fy, Rf=Math.min(L.fh*.47,vw*.49), feito=K.b2+2.55;
       e=sua(K.b2+.1,K.b2+.9,t)*(1-fs);
       chapa({hx:vw*1.1,hy:vh*1.1,z:-60,ex:.42*e,al:e,fa:.1+t*.06,foco:[foco[0],foco[1],.5],anel:[0,yF,.5*e+.35*golpe(feito,t,3),Rf],vin:1.2});
       clarao(0,yF,Rf*1.9,.36,.04,.02,e*(.8+.5*golpe(feito,t,3)),-50);
@@ -277,10 +277,10 @@
       clarao(0,vh*.3,vw,.30,.03,.015,sua(K.b3-.1,K.b3+.3,t)*(1-fim3));
       frase(L.cab,t,K.b3-.08,.06,{d:.45,so:.3,al:1-sua(K.s3-.05,K.s3+.2,t),vem:60,dx:L.cab[0].y*Math.tan(L.roll),luz:-400+(t-K.b3-.3)*600});frase(L.cab2,t,K.b3+.1,.06,{d:.45,so:.3,al:1-sua(K.s3-.05,K.s3+.2,t),vem:60,dx:L.cab2[0].y*Math.tan(L.roll),luz:-400+(t-K.b3-.3)*600});
       for(i=0;i<4;i++){
-        var t0=K.b3+.3*i-.12, dir=i%2?1:-1, v=rampa(t0,t0+.26,t), at=t0+.24; if(v<=0) continue;
-        v=v*v*(2.2-1.2*v);var d=t-at, qu=golpe(at,t,3.2), prox=i<3?at+.3:99, acesa=t<prox?1:mix(1,.42,sua(prox-.05,prox+.25,t));
+        var t0=K.b3+.5*i-.12, dir=i%2?1:-1, v=rampa(t0,t0+.26,t), at=t0+.24; if(v<=0) continue;
+        v=v*v*(2.2-1.2*v);var d=t-at, qu=golpe(at,t,3.2), prox=i<3?at+.5:99, acesa=t<prox?1:mix(1,.42,sua(prox-.05,prox+.25,t));
         /* no fim todas acendem juntas antes de virar parede */
-        acesa=mix(acesa,1,sua(at+0,at+.01,t)*sua(K.b3+1.35,K.b3+1.6,t));
+        acesa=mix(acesa,1,sua(at+0,at+.01,t)*sua(K.b3+1.95,K.b3+2.2,t));
         var y0=L.sy[i], y1=vh*.5*1.2*(.75-.5*i), sx=(1-v)*dir*vw*1.6, yy=mix(y0,y1,fim3)-(i===0?0:0), hy=mix(L.sh/2-4,vh*.15+1,fim3), zz=(1-v)*260+18*qu*Math.cos(Math.max(d,0)*30);
         /* aro de neon atrás da chapa */
         neon({x:sx,y:yy+hy+1,z:zz,hx:vw*.98,hy:34,e:2.1,al:acesa*(1-fim3)*(1+.8*qu)});neon({x:sx,y:yy-hy-1,z:zz,hx:vw*.98,hy:34,e:2.1,al:acesa*(1-fim3)*(1+.8*qu)});
@@ -297,27 +297,27 @@
     /* ===== 4. a parede e a cutucada; o corte abre tudo ===== */
     if(t>K.s3+.2){
       cam[3]*=1;var ent=sua(K.s3+.2,K.s3+.5,t), A=L.A, nx=-Math.sin(A), ny=Math.cos(A), pg=rampa(K.corte,K.corte+.2,t), qh=golpe(K.corte+.12,t,2.2), op=t<K.abre?.012*sua(K.corte+.12,K.abre,t):.012+Math.pow(rampa(K.abre,K.fim,t),2.1)*1.25, corta=t>K.corte+.14;
-      var emp=1-sua(K.b4+.1,K.b4+2.4,t);cam[2]+=t<K.corte?-20*emp:0;
-      var falha=t<K.b4+1.55?1:(Math.sin(t*47)+Math.sin(t*31.7)+Math.sin(t*83)>.9?.78:1)*(.86+.14*Math.sin(t*23));
+      var emp=1-sua(K.b4+.1,K.b4+3.6,t);cam[2]+=t<K.corte?-20*emp:0;
+      var falha=t<K.b4+2.75?1:(Math.sin(t*47)+Math.sin(t*31.7)+Math.sin(t*83)>.9?.78:1)*(.86+.14*Math.sin(t*23));
       var arde=.9+.1*Math.sin(t*17);
       [1,-1].forEach(function(l){
         if(!corta&&l<0) return;
         var q=op*vh*.8, ox=corta?l*(nx*q-Math.cos(A)*q*.16):0, oy=corta?l*(ny*q-Math.sin(A)*q*.16):0, oz=corta?Math.max(op-.012,0)*150:0, cl=corta?[nx*l,ny*l,0]:null, rz=corta?l*Math.max(op-.012,0)*.05:0;
         chapa({x:ox,y:oy,z:oz,rz:rz,hx:vw*1.25,hy:vh*1.1,al:ent,clip:cl,ex:mix(.95,.72,sua(K.b4,K.b4+1,t))+.12*qh,fa:.1+(t-K.s3)*.07,foco:[foco[0],foco[1],.75],quente:corta?.5+.25*qh:0,fio:[0,0,A,corta?.42+.3*qh:0]});
-        var vermelho=sua(K.b4+.83,K.b4+1.08,t);
+        var vermelho=sua(K.b4+1.32,K.b4+1.57,t);
         if(!corta) clarao(0,L.f[2][0].y,vw*.8,.42,.045,.02,vermelho*1.1*arde);
         var base={so:.95,vem:150,luz:-460+(t-K.b4-.55)*520};
         L.f.forEach(function(li,n){
-          var t0=K.b4+[.05,.25,.86,1.28,1.44][n];
+          var t0=K.b4+[.05,.45,1.35,2.2,2.45][n];
           li.forEach(function(p,i){
             var a=t0+i*.11,gg=rampa(a,a+.6,t),ee=chega(a,.7,t);if(gg<=0)return;
             var X=p.x,Y=p.y+(1-ee)*-14,Z=(1-ee)*150,c=null;
             if(corta){var cr=Math.cos(rz),sr=Math.sin(rz);c=[cr*nx*l-sr*ny*l,sr*nx*l+cr*ny*l,0];var X2=cr*X-sr*Y+ox,Y2=sr*X+cr*Y+oy;c=[nx*l,ny*l,-(X*nx+Y*ny)*l];X=X2;Y=Y2;Z+=oz}
-            letra(p.k,{x:X,y:Y,z:Z+2,rz:rz,ry:(1-ee)*-.5,g:gg,br:1-rampa(a+.3,a+.95,t),clip:c,m:n===2?1:0,so:base.so,luz:n<2?base.luz:-9999,ck:n===2?1.12*arde:n>2?.78*falha:mix(1,.80,sua(K.b4+1,K.b4+1.4,t)),al:ent});
+            letra(p.k,{x:X,y:Y,z:Z+2,rz:rz,ry:(1-ee)*-.5,g:gg,br:1-rampa(a+.3,a+.95,t),clip:c,m:n===2?1:0,so:base.so,luz:n<2?base.luz:-9999,ck:n===2?1.12*arde:n>2?.78*falha:mix(1,.80,sua(K.b4+1.5,K.b4+1.9,t)),al:ent});
           });
         });
       });
-      faiscas(t,K.b4+.9,22,-L.U/2,L.f[2][0].y-20,L.U/2,L.f[2][0].y-20,60,260,1.6,130);
+      faiscas(t,K.b4+1.39,22,-L.U/2,L.f[2][0].y-20,L.U/2,L.f[2][0].y-20,60,260,1.6,130);
       /* o corte */
       if(t>=K.corte){
         neon({hx:vw*1.3,hy:90,z:4,rz:A,pg:mix(-.8,1.05,pg),e:2.4+2.4*qh,cab:t<K.corte+.25?7:0,al:1-sua(K.abre-.02,K.abre+.1,t)});
@@ -347,9 +347,9 @@
       var giro=mix(-236,-14,1-Math.pow(1-rampa(K.b2,K.b2+1.35,t),2.6))+5*Math.sin((t-K.b2)*1.1), es=mix(.04,1,fa)/FX*(.97+.03*sua(K.b2+1,K.s2,t));
       fone.style.transform='translate3d(0,'+(L.fy-vh/2+fs*vh*1.05).toFixed(1)+'px,0) scale('+es.toFixed(4)+') rotateX('+(6+(1-fa)*24+fs*40).toFixed(2)+'deg) rotateY('+giro.toFixed(2)+'deg) rotateZ('+(2.5*fa).toFixed(2)+'deg)';
       fone.style.opacity=rampa(K.b2,K.b2+.12,t);
-      e=t-(K.b2+1.7);toque.style.opacity=e<0||e>.6?0:Math.sin(PI*Math.min(e/.6,1));toque.style.transform='scale('+mix(1.8,.7,rampa(0,.25,e))*(1+rampa(.25,.6,e)*1.6)+')';tela2.style.opacity=rampa(K.b2+1.93,K.b2+2.03,t);confete(t-K.b2-1.95);
+      e=t-(K.b2+2.3);toque.style.opacity=e<0||e>.6?0:Math.sin(PI*Math.min(e/.6,1));toque.style.transform='scale('+mix(1.8,.7,rampa(0,.25,e))*(1+rampa(.25,.6,e)*1.6)+')';tela2.style.opacity=rampa(K.b2+2.53,K.b2+2.63,t);confete(t-K.b2-2.55);
     }
-    fichas.forEach(function(f,i){var q=K.b2+[1.2,2.35][i],c=chega(q,.7,t),x=(1-c)*(i?1:-1)*vw*1.05;c=t<q?0:1;f.style.visibility=c&&vf?'visible':'hidden';if(c)f.style.transform='translate3d('+x.toFixed(1)+'px,'+(fs*vh*.9).toFixed(1)+'px,0) rotate('+(-3+((1-chega(q,.7,t))*(i?10:-10))).toFixed(2)+'deg)'});
+    fichas.forEach(function(f,i){var q=K.b2+[1.5,3.2][i],c=chega(q,.7,t),x=(1-c)*(i?1:-1)*vw*1.05;c=t<q?0:1;f.style.visibility=c&&vf?'visible':'hidden';if(c)f.style.transform='translate3d('+x.toFixed(1)+'px,'+(fs*vh*.9).toFixed(1)+'px,0) rotate('+(-3+((1-chega(q,.7,t))*(i?10:-10))).toFixed(2)+'deg)'});
     marcas.forEach(function(m,i){m.style.transform='scaleX('+rampa(CENA[i],CENA[i+1],t).toFixed(4)+')'});
     e=1-rampa(K.corte,K.corte+.2,t);hud.style.opacity=e;tocaEl.style.opacity=.85*sua(3,3.5,t)*(1-sua(K.s1,K.s1+.3,t));
   }
