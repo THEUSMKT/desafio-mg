@@ -552,7 +552,7 @@ html.abrindo .hx .lg-b{animation:none;opacity:0}
     <div class="pe">
       <p class="lead">São 4 perguntas porque a gente acompanha cada um no WhatsApp.</p>
       <button class="btn abrir" id="abrir" type="button"><i></i>Descobrir se eu entro</button>
-      <p class="calma">Sem tempo? Todo dia tem uma versão mínima.</p>
+      <p class="calma">Aprovado? Os primeiros 7 dias são grátis.<br>Sem tempo? Todo dia tem uma versão mínima.</p>
     </div>
   </div>
 </section>
@@ -560,11 +560,12 @@ html.abrindo .hx .lg-b{animation:none;opacity:0}
 <section class="sec duv">
   <div class="in">
     <h2>Dúvidas</h2>
-    <details class="faq"><summary>Como eu entro?</summary><p>Responde as 4 perguntas. Se for aprovado, tu vê os planos, chama a gente no WhatsApp e recebe um código pessoal de acesso.</p></details>
+    <details class="faq"><summary>Como eu entro?</summary><p>Responde as 4 perguntas. Se for aprovado, chama a gente no WhatsApp e recebe um código pessoal com 7 dias grátis.</p></details>
     <details class="faq"><summary>Quanto tempo leva por dia?</summary><p>O combinado é separar uns 10 minutos. Algumas missões pedem mais, e todo dia tem uma versão mínima.</p></details>
     <details class="faq"><summary>Qual a diferença pra um app de hábitos grátis?</summary><p>Aqui as missões dos 90 dias já vêm prontas e o Matheus e o Gabriel te acompanham no WhatsApp.</p></details>
     <details class="faq"><summary>Precisa baixar na loja?</summary><p>Não. Abre pelo navegador do celular e dá pra adicionar à tela inicial.</p></details>
     <details class="faq"><summary>Sou menor de idade. Posso entrar?</summary><p>Conversa com teu responsável antes de assinar.</p></details>
+    <details class="faq"><summary>Como funcionam os 7 dias grátis?</summary><p>São 7 dias em 1 área, com a gente te acompanhando. Não pede cartão e nada é cobrado sozinho. Se quiser continuar, a gente combina no WhatsApp.</p></details>
     <details class="faq"><summary>E se eu falhar um dia?</summary><p>Acontece, e o app foi feito pra isso. No modo retomada, tu volta sem culpa com a versão mínima do dia. Um dia perdido não derruba o desafio.</p></details>
     <details class="faq"><summary>Preciso ser cristão pra entrar?</summary><p>A área Fé e propósito usa a Bíblia. As outras áreas (mente, dinheiro e corpo) servem pra qualquer pessoa.</p></details>
     <details class="faq"><summary>Isso substitui médico, psicólogo ou consultor?</summary><p>Não. O Desafio MG trabalha hábitos e desenvolvimento pessoal. Pra saúde, saúde mental e finanças com decisões maiores, procura um profissional.</p></details>
@@ -734,8 +735,16 @@ html.abrindo .hx .lg-b{animation:none;opacity:0}
     }
     fx.classList.add('ok'); var s=el('div','selo'); s.appendChild(fx.querySelector('.lg').cloneNode(true)); box.appendChild(s); box.appendChild(h);
     ev('LeadAprovado',true);
+    var g=el('div','qres');
+    g.appendChild(el('b',null,'7 dias grátis'));
+    g.appendChild(el('span',null,'Em 1 área, com a gente junto. Sem cartão.'));
+    var mg=['Fala MG! Fui aprovado no Desafio MG e quero os 7 dias grátis.','Nome: '+R.nome,'Mudança: '+R.mudar,'Compromisso: '+R.compromisso,'10 min por dia: '+R.tempo];
+    if(area) mg.push('Área que quero começar: '+area);
+    if(cv) mg.push('Vim pelo convite '+cv+'.');
+    var ag=el('a','btn','Começar grátis'); ag.href='https://wa.me/'+C.WA+'?text='+encodeURIComponent(mg.join('\n')); ag.target='_blank'; ag.rel='noopener'; ag.onclick=function(){ ev('Lead'); }; g.appendChild(ag); box.appendChild(g);
+    box.appendChild(el('p','qwhy','Depois dos 7 dias, se quiser continuar:'));
     [1,2].forEach(function(n){
-      var p=C.PACOTES[n], res=el('div','qres'+(n===2?'':' outro'));
+      var p=C.PACOTES[n], res=el('div','qres outro');
       if(n===2) res.appendChild(el('small',null,'Melhor custo por área'));
       res.appendChild(el('b',null,'R$ '+p.preco+'/mês'));
       res.appendChild(el('span',null, n===1?'1 área, com a gente junto.':'Até 3 áreas, com a gente junto.'));
@@ -743,7 +752,7 @@ html.abrindo .hx .lg-b{animation:none;opacity:0}
       var msg=['Fala MG! Fui aprovado no Desafio MG.','Nome: '+R.nome,'Mudança: '+R.mudar,'Compromisso: '+R.compromisso,'10 min por dia: '+R.tempo,'Pacote: '+p.nome+' (R$ '+p.preco+'/mês)'];
       if(area) msg.push('Área que quero começar: '+area);
       if(cv) msg.push('Vim pelo convite '+cv+'.');
-      var a=el('a','btn'+(n===2?'':' ghost'),'Quero esse'); a.href='https://wa.me/'+C.WA+'?text='+encodeURIComponent(msg.join('\n')); a.target='_blank'; a.rel='noopener';
+      var a=el('a','btn ghost','Quero esse'); a.href='https://wa.me/'+C.WA+'?text='+encodeURIComponent(msg.join('\n')); a.target='_blank'; a.rel='noopener';
       a.onclick=function(){ ev('Lead'); }; res.appendChild(a); box.appendChild(res);
     });
     box.appendChild(el('p','qwhy','É mensal porque tem a gente te acompanhando.'));
