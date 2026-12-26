@@ -222,9 +222,13 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{o
 .dupla b{display:block;margin-top:12px;font-family:'Montserrat',sans-serif;font-weight:900;font-size:18px;color:#fff}
 .dupla span{display:block;margin-top:4px;font-size:14.5px;line-height:1.4;color:#c4c7cf}
 .quem .idade{margin:8px 0 0;font-size:16.5px;color:#c4c7cf}
-.quem .topicos{list-style:none;margin:24px 0 0;padding:0;max-width:560px}
-.quem .topicos li{position:relative;padding-left:20px;margin-top:10px;font-size:16px;line-height:1.4;color:#d6d8de}
-.quem .topicos li::before{content:"";position:absolute;left:0;top:.45em;width:8px;height:8px;transform:rotate(45deg);background:rgb(var(--neon));box-shadow:0 0 10px rgba(var(--neon),.9)}
+.quem .sobre{margin-top:40px;max-width:560px}
+.quem .sobre h3{margin:0;font-family:'Montserrat',sans-serif;font-weight:900;font-size:26px;text-transform:uppercase;color:#fff}
+.quem .sobre p{margin:8px 0 0;font-size:16px;line-height:1.45;color:#c4c7cf}
+.quem .sobre ul{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px}
+.quem .sobre li{padding:14px 16px;border-radius:12px;background:rgba(255,255,255,.035);border-left:3px solid rgb(var(--neon));box-shadow:-6px 0 18px -8px rgba(var(--neon),.8)}
+.quem .sobre b{display:block;font-family:'Montserrat',sans-serif;font-weight:900;font-size:13.5px;letter-spacing:.06em;text-transform:uppercase;color:#ff6a5c}
+.quem .sobre span{display:block;margin-top:5px;font-size:15.5px;line-height:1.4;color:#d6d8de}
 /* ===== a porta ===== */
 .porta{position:relative;overflow:hidden;isolation:isolate;min-height:600px;min-height:min(86svh,660px);display:flex;flex-direction:column;padding:62px 20px 58px;background:radial-gradient(70% 50% at 50% 50%,#ff5a45,#c20c05 45%,#2a0503 100%)}
 .chapa{position:absolute;inset:0 -20%;z-index:-1;transition:transform .62s cubic-bezier(.7,0,.25,1)}
@@ -544,12 +548,16 @@ html.abrindo .hx .lg-b{animation:none;opacity:0}
       <figure><img src="assets/matheus.webp" alt="Matheus, de camiseta preta e óculos escuros" width="600" height="750" loading="lazy"><figcaption><b>Matheus</b><span>Saiu dos 55 pra 73&nbsp;kg indo na academia.</span></figcaption></figure>
       <figure><img src="assets/gabriel.webp" alt="Gabriel, sentado, de camisa polo clara e óculos" width="600" height="750" loading="lazy"><figcaption><b>Gabriel</b><span>Corre há um ano e meio. Faz mais de 18&nbsp;km.</span></figcaption></figure>
     </div>
-    <ul class="topicos">
-      <li>Foco em se aproximar de Deus</li>
-      <li>Foco em exercitar a mente e o corpo</li>
-      <li>Foco em influenciar os outros a evoluírem, com amor e respeito, à luz da Bíblia</li>
-      <li>Planejando ter o próprio negócio em 2027</li>
-    </ul>
+    <div class="sobre">
+      <h3>Sobre nós</h3>
+      <p>O que a gente te propõe, a gente já busca viver.</p>
+      <ul>
+        <li><b>Fé e propósito</b><span>Foco em se aproximar de Deus e em influenciar os outros a evoluírem, com amor e respeito, à luz da Bíblia.</span></li>
+        <li><b>Mente e hábitos</b><span>Exercitamos a mentalidade e estudamos todo dia.</span></li>
+        <li><b>Dinheiro e negócios</b><span>Estudamos estratégias e planejamos ter o próprio negócio em 2027.</span></li>
+        <li><b>Corpo e saúde</b><span>Academia e corrida fazem parte da rotina.</span></li>
+      </ul>
+    </div>
   </div>
 </section>
 
