@@ -214,6 +214,14 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{o
 .conta button.on::before{background:linear-gradient(180deg,#ffb3a9,var(--red2) 60%);box-shadow:0 0 10px rgb(var(--neon)),0 0 26px rgba(var(--neon),.7)}
 .note{max-width:600px;margin:14px auto 0;padding:0 20px;font-size:13px;line-height:1.45;color:#8f939d;text-align:center;text-wrap:balance}
 
+/* ===== quem somos ===== */
+.quem{padding-top:72px;padding-bottom:70px}
+.dupla{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0 0;max-width:560px}
+.dupla figure{margin:0}
+.dupla img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:14px;box-shadow:0 0 0 1.5px rgba(var(--neon),.85),0 0 22px rgba(var(--neon),.35)}
+.dupla b{display:block;margin-top:12px;font-family:'Montserrat',sans-serif;font-weight:900;font-size:18px;color:#fff}
+.dupla span{display:block;margin-top:4px;font-size:14.5px;line-height:1.4;color:#c4c7cf}
+.quem .nos{margin:22px 0 0;max-width:560px;font-size:16.5px;line-height:1.5;color:#d6d8de}
 /* ===== a porta ===== */
 .porta{position:relative;overflow:hidden;isolation:isolate;min-height:600px;min-height:min(86svh,660px);display:flex;flex-direction:column;padding:62px 20px 58px;background:radial-gradient(70% 50% at 50% 50%,#ff5a45,#c20c05 45%,#2a0503 100%)}
 .chapa{position:absolute;inset:0 -20%;z-index:-1;transition:transform .62s cubic-bezier(.7,0,.25,1)}
@@ -524,6 +532,19 @@ html.abrindo .hx .lg-b{animation:none;opacity:0}
   <p class="note">Manchetes nossas, resumindo cada estudo. São médias de grupos; não é promessa de resultado.</p>
 </section>
 
+<section class="sec quem" id="quem">
+  <i class="fio"></i>
+  <div class="in">
+    <h2>Quem tá contigo.</h2>
+    <div class="dupla">
+      <figure><img src="assets/matheus.webp" alt="Matheus, de camiseta preta e óculos escuros" width="600" height="750" loading="lazy"><figcaption><b>Matheus, 18</b><span>Academia há 3 anos e meio. Saiu dos 55 pra 73&nbsp;kg.</span></figcaption></figure>
+      <figure><img src="assets/gabriel.webp" alt="Gabriel, sentado, de camisa polo clara e óculos" width="600" height="750" loading="lazy"><figcaption><b>Gabriel, 18</b><span>Corre há um ano e meio. Já faz 18 km.</span></figcaption></figure>
+    </div>
+    <p class="nos">Somos cristãos e colocamos a Palavra em prática. No lugar da festa, é corrida, treino ou um projeto novo. Estudamos todo dia e estamos preparando nosso próprio negócio pra 2027.</p>
+    <p class="nos">Queremos te ajudar a melhorar também, com amor e respeito.</p>
+  </div>
+</section>
+
 <section class="porta" id="entrar">
   <div class="chapa c1"></div><div class="chapa c2"></div><i class="fenda" id="fenda"></i>
   <div class="in">
@@ -540,6 +561,10 @@ html.abrindo .hx .lg-b{animation:none;opacity:0}
   <div class="in">
     <h2>Dúvidas</h2>
     <details class="faq"><summary>Como eu entro?</summary><p>Responde as 4 perguntas. Se for aprovado, tu vê os planos, chama a gente no WhatsApp e recebe um código pessoal de acesso.</p></details>
+    <details class="faq"><summary>Quanto tempo leva por dia?</summary><p>O combinado é separar uns 10 minutos. Algumas missões pedem mais, e todo dia tem uma versão mínima.</p></details>
+    <details class="faq"><summary>Qual a diferença pra um app de hábitos grátis?</summary><p>Aqui as missões dos 90 dias já vêm prontas e o Matheus e o Gabriel te acompanham no WhatsApp.</p></details>
+    <details class="faq"><summary>Precisa baixar na loja?</summary><p>Não. Abre pelo navegador do celular e dá pra adicionar à tela inicial.</p></details>
+    <details class="faq"><summary>Sou menor de idade. Posso entrar?</summary><p>Conversa com teu responsável antes de assinar.</p></details>
     <details class="faq"><summary>E se eu falhar um dia?</summary><p>Acontece, e o app foi feito pra isso. No modo retomada, tu volta sem culpa com a versão mínima do dia. Um dia perdido não derruba o desafio.</p></details>
     <details class="faq"><summary>Preciso ser cristão pra entrar?</summary><p>A área Fé e propósito usa a Bíblia. As outras áreas (mente, dinheiro e corpo) servem pra qualquer pessoa.</p></details>
     <details class="faq"><summary>Isso substitui médico, psicólogo ou consultor?</summary><p>Não. O Desafio MG trabalha hábitos e desenvolvimento pessoal. Pra saúde, saúde mental e finanças com decisões maiores, procura um profissional.</p></details>
@@ -704,6 +729,7 @@ html.abrindo .hx .lg-b{animation:none;opacity:0}
     if(!ok){
       box.className='qz nao'; fx.classList.add('frio'); box.appendChild(bar); box.appendChild(h);
       box.appendChild(el('p','qsub','O desafio é pra quem decidiu começar agora e fazer todo dia. Quando for o teu momento, volta aqui.'));
+      var d=el('a','btn ghost','Falar com a gente mesmo assim'); d.href='https://wa.me/'+C.WA+'?text='+encodeURIComponent('Fala MG! Fiz as perguntas do Desafio MG e quero conversar antes de decidir.'+(cv?' Vim pelo convite '+cv+'.':'')); d.target='_blank'; d.rel='noopener'; box.appendChild(d);
       box.appendChild(refazer()); return;
     }
     fx.classList.add('ok'); var s=el('div','selo'); s.appendChild(fx.querySelector('.lg').cloneNode(true)); box.appendChild(s); box.appendChild(h);
